@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-school-900: #13294b;
+  --color-school-700: #1f4e8c;
+  --color-school-gold: #e8b33c;
+  --color-paper: #fbf7ef;
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-12deg) translateX(20px); }
+  to   { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0); }
+}
+.animate-page-in { animation: page-in 0.5s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes fade-out { to { opacity: 0; visibility: hidden; } }
+.animate-fade-out { animation: fade-out 0.6s ease forwards; }
+
+/* ── Versión interactiva ── */
+@keyframes page-back {
+  from { opacity: 0; transform: perspective(1200px) rotateY(12deg) translateX(-20px); }
+  to   { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0); }
+}
+.animate-page-back { animation: page-back 0.5s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(.96) translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.animate-pop { animation: pop .35s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.animate-shake { animation: shake .3s ease 2; }
+
+@keyframes slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+.animate-slide-in { animation: slide-in .3s cubic-bezier(.2,.8,.2,1) both; }
+
+.flip-card { perspective: 1000px; }
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.flip-inner.is-flipped { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+/* ── Versión celular (scroll) ── */
+
+/* Portada: la foto se mueve más lento que el texto (parallax) y el texto se desvanece al bajar. */
+.scroll-cover > div > div { border-radius: 0; }
+.scroll-cover > div > div > img {
+  transform: translateY(calc(var(--cover-p, 0) * 30%)) scale(1.08);
+  will-change: transform;
+}
+.scroll-cover > div > div > div:last-child {
+  padding-bottom: 5rem;
+  opacity: calc(1 - var(--cover-p, 0) * 1.6);
+  transform: translateY(calc(var(--cover-p, 0) * -80px));
+}
+.scroll-cover .scroll-hint { opacity: calc(1 - var(--cover-p, 0) * 4); }
+
+/* Evita el zoom automático de iOS al enfocar campos. */
+.scroll-mode input { font-size: 16px; }
+
+/* El visor de fotos ocupa toda la pantalla en celular. */
+.scroll-mode [role="dialog"] { position: fixed; inset: 0; z-index: 60; border-radius: 0; }
+
+/* Entrada de cada sección: una animación distinta por sección. */
+.reveal { transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.reveal:not(.is-visible) { opacity: 0; }
+.reveal[data-anim="fade-up"]:not(.is-visible)     { transform: translateY(70px); }
+.reveal[data-anim="slide-left"]:not(.is-visible)  { transform: translateX(-70px) rotate(-2deg); }
+.reveal[data-anim="slide-right"]:not(.is-visible) { transform: translateX(70px) rotate(2deg); }
+.reveal[data-anim="zoom"]:not(.is-visible)        { transform: scale(.82); }
+.reveal[data-anim="tilt"]:not(.is-visible)        { transform: perspective(900px) rotateX(28deg) translateY(50px); transform-origin: 50% 0; }
+
+/* Dentro de cada sección, los elementos aparecen en cascada. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes line-grow { from { transform: scaleX(0); } to { transform: none; } }
+
+.reveal:not(.is-visible) :is(.reveal-label, h2, p, ul, video, form, [role="tablist"], .grid > *) { opacity: 0; }
+.reveal.is-visible :is(.reveal-label, h2) { animation: rise .7s cubic-bezier(.2,.8,.2,1) .1s both; }
+.reveal.is-visible :is(p, ul, [role="tablist"]) { animation: rise .7s cubic-bezier(.2,.8,.2,1) .25s both; }
+.reveal.is-visible :is(video, form, .grid > *) { animation: rise .7s cubic-bezier(.2,.8,.2,1) .4s both; }
+.reveal.is-visible .grid > :nth-child(2) { animation-delay: .55s; }
+.reveal.is-visible .grid > :nth-child(3) { animation-delay: .7s; }
+.reveal.is-visible .grid > :nth-child(4) { animation-delay: .85s; }
+.reveal.is-visible .reveal-label > span.h-px { transform-origin: left; animation: line-grow 1s cubic-bezier(.2,.8,.2,1) .3s both; }
+
+/* ── Revista (/magazine) ── */
+
+/* Fondo: un escritorio oscuro con una lámpara encima. */
+.mag-desk {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgb(255 236 200 / 0.10), transparent 70%),
+    radial-gradient(ellipse at center, #2a2622 0%, #141210 100%);
+}
+
+.mag-book { -webkit-tap-highlight-color: transparent; }
+.mag-book img { -webkit-user-drag: none; user-select: none; }
+
+/* Cada hoja gira sobre el lomo (borde izquierdo). --a es el ángulo en grados (0 → -180). */
+.mag-leaf {
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: perspective(var(--persp, 2000px)) rotateY(calc(var(--a, 0) * 1deg));
+  will-change: transform;
+  /* Qué tan levantada está la hoja (0 plana, 1 vertical). */
+  --s: sin(calc(var(--a, 0) * -1deg));
+}
+
+.mag-base { background: var(--color-paper); }
+
+.mag-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(100deg, #fbf7ef 0%, #f7f2e7 100%);
+  container-type: inline-size;
+  box-shadow: 0 0 calc(var(--s, 0) * 46px) rgb(0 0 0 / calc(var(--s, 0) * 0.4));
+}
+.mag-back { transform: rotateY(180deg); background: linear-gradient(260deg, #fbf7ef 0%, #f5efe3 100%); }
+
+/* Letra base proporcional al ancho de la hoja: la revista se ve "impresa" en cualquier pantalla. */
+.mag-content { height: 100%; font-size: 3.35cqw; color: #292524; text-align: left; }
+
+/* Sombra del lomo sobre cada página (curvatura del papel cerca de la encuadernación). */
+.mag-face::before,
+.mag-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.mag-face::before { z-index: 2; }
+.mag-face::after { z-index: 3; }
+.mag-front::before {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.08) 3%, rgb(255 255 255 / 0.06) 6%, transparent 12%, transparent 97%, rgb(0 0 0 / 0.06));
+}
+.mag-back::before {
+  background: linear-gradient(to left, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.08) 3%, rgb(255 255 255 / 0.06) 6%, transparent 12%, transparent 97%, rgb(0 0 0 / 0.06));
+}
+
+/* Luz al voltear: el lado que se aleja de la lámpara se oscurece. */
+.mag-front::after {
+  background: linear-gradient(to right, rgb(0 0 0 / calc(var(--s, 0) * 0.04)), rgb(0 0 0 / calc(var(--s, 0) * 0.42)));
+}
+.mag-back::after {
+  background: linear-gradient(to left, rgb(255 255 255 / calc(var(--s, 0) * 0.18)), rgb(0 0 0 / calc(var(--s, 0) * 0.3)));
+}
+
+/* Hendidura del lomo entre las dos páginas abiertas. */
+.mag-spine {
+  background: linear-gradient(to right, transparent, rgb(0 0 0 / 0.16) 45%, rgb(0 0 0 / 0.28) 50%, rgb(0 0 0 / 0.16) 55%, transparent);
+}
+
+.mag-corner { cursor: pointer; }
+
+@keyframes mag-hand {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  50% { transform: translateX(-14px) rotate(-12deg); }
+}
+.mag-hand { animation: mag-hand 1.4s ease-in-out infinite; }
+
+/* Control deslizante dorado */
+.mag-range { appearance: none; height: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.15); cursor: pointer; }
+.mag-range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--color-school-gold); box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); }
+.mag-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--color-school-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mag-hand { animation: none; }
+}
+
+/* ── Landing + revistas por nivel (/semimaga) ── */
+
+/* Colores y tipografía de la marca Colegio La Paz (tomados del logo). También re-pinta las revistas. */
+.lapaz {
+  --color-school-900: #14179b;
+  --color-school-700: #3a5cc8;
+  --color-school-gold: #6cc04a;
+  --font-display: "Nunito", system-ui, sans-serif;
+  --font-sans: "Nunito", system-ui, sans-serif;
+  scroll-behavior: smooth;
+}
+html:has(.lapaz) { scroll-behavior: smooth; }
+
+/* Aparición suave: sube, se enfoca y aparece. --d = retraso para escalonar. */
+.sm-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(6px);
+  transition-property: opacity, transform, filter, translate, rotate, scale, box-shadow;
+  transition-duration: 0.9s, 0.9s, 0.9s, 0.5s, 0.5s, 0.5s, 0.5s;
+  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+  transition-delay: var(--d, 0ms), var(--d, 0ms), var(--d, 0ms), 0s, 0s, 0s, 0s;
+}
+.sm-reveal.is-in { opacity: 1; transform: none; filter: none; }
+
+/* Subrayado que se dibuja solo bajo "personas". */
+.sm-draw path { stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1.2s cubic-bezier(.6, 0, .2, 1) .7s; }
+.is-in .sm-draw path { stroke-dashoffset: 0; }
+
+/* Resaltado tipo marcador en Misión y Visión. */
+.sm-hl {
+  background: linear-gradient(transparent 58%, rgb(108 192 74 / 0.35) 58%) no-repeat 0 0 / 0% 100%;
+  transition: background-size 1.1s cubic-bezier(.6, 0, .2, 1) .5s;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.is-in .sm-hl { background-size: 100% 100%; }
+
+/* Flotación lenta de las fotos del hero. */
+@keyframes sm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.sm-float { animation: sm-float 7s ease-in-out infinite; }
+
+/* Parallax: cada foto se mueve a distinta velocidad al hacer scroll. */
+.sm-par { transform: translateY(calc(var(--sy, 0) * var(--k, 0) * 1px)); will-change: transform; }
+
+/* Manchas de color que se desplazan muy despacio. */
+@keyframes sm-blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 25px) scale(0.95); }
+}
+.sm-blob { animation: sm-blob 18s ease-in-out infinite; }
+
+/* Cinta de palabras. */
+@keyframes sm-marquee { to { transform: translateX(-50%); } }
+.sm-marquee { animation: sm-marquee 45s linear infinite; }
+.sm-marquee:hover { animation-play-state: paused; }
+
+/* Escenario oscuro donde viven las revistas. */
+.sm-stage {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgb(108 192 74 / 0.12), transparent 70%),
+    radial-gradient(ellipse at 50% 0%, #22279f 0%, #0d0f52 70%);
+}
+
+/* Cambio de revista Preescolar ↔ Primaria. */
+@keyframes sm-swap { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+.sm-swap { animation: sm-swap .7s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* Cambio de idioma: el contenido se desvanece y vuelve a entrar suavemente. */
+@keyframes sm-lang { from { opacity: 0; } to { opacity: 1; } }
+.sm-lang { animation: sm-lang .5s ease both; }
+
+/* Pulso del botón flotante de WhatsApp. */
+@keyframes sm-wa { 0% { box-shadow: 0 0 0 0 rgb(37 211 102 / 0.55); } 100% { box-shadow: 0 0 0 18px rgb(37 211 102 / 0); } }
+.sm-wa { animation: sm-wa 2.2s ease-out infinite; }
+
+/* Libro que pasa la hoja (carga de revistas). */
+@keyframes book-flip {
+  0% { transform: perspective(400px) rotateY(0); }
+  50%, 100% { transform: perspective(400px) rotateY(-180deg); }
+}
+.book-flip { animation: book-flip 1.4s ease-in-out infinite; }
+
+/* Pantalla de carga de /semimaga. */
+@keyframes sm-loader-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.sm-loader-in { animation: sm-loader-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes sm-loader-out { to { opacity: 0; transform: scale(1.04); filter: blur(8px); visibility: hidden; } }
+.sm-loader-out { animation: sm-loader-out .6s cubic-bezier(.4, 0, .2, 1) forwards; pointer-events: none; }
+@keyframes sm-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-9px); opacity: 1; } }
+.sm-dot { animation: sm-dot 1.3s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
+
+/* Skeleton de la revista mientras bajan sus fotos. */
+.sm-skel { position: relative; overflow: hidden; }
+.sm-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.09) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: sm-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes sm-shimmer { to { transform: translateX(100%); } }
+.sm-bone { border-radius: 9999px; background: rgb(255 255 255 / 0.1); }
+/* Sin filter: un blur sobre el contenedor aplanaría el 3D de las hojas mientras dura. */
+@keyframes sm-mag-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.sm-mag-in { animation: sm-mag-in .8s cubic-bezier(.2, .8, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .book-flip, .sm-dot, .sm-skel::after, .sm-mag-in, .sm-loader-in { animation: none; }
+  .sm-loader-out { animation-duration: .01s; }
+  .sm-reveal { opacity: 1; transform: none; filter: none; transition: none; }
+  .sm-draw path { stroke-dashoffset: 0; transition: none; }
+  .sm-hl { background-size: 100% 100%; transition: none; }
+  .sm-float, .sm-blob, .sm-marquee, .sm-swap, .sm-wa, .sm-lang { animation: none; }
+  .sm-par { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-in, .animate-page-back, .animate-pop, .animate-shake, .animate-slide-in { animation: none; }
+  .flip-inner { transition: none; }
+  .reveal,
+  .reveal :is(.reveal-label, .reveal-label > span, h2, p, ul, video, form, [role="tablist"], .grid > *) {
+    transition: none !important; animation: none !important; opacity: 1 !important; transform: none !important;
+  }
+  .scroll-cover > div > div > :is(img, div:last-child), .scroll-cover .scroll-hint { transform: none !important; opacity: 1 !important; }
+}
