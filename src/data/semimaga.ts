@@ -3,15 +3,24 @@ import type { MagPage } from './magazine'
 
 /**
  * Contenido de /semimaga en español e inglés, tomado de https://www.lapaz.edu.mx (noviembre 2026).
- * Las fotos se sirven desde el CDN del sitio actual (Wix). Para no depender de él,
- * descárgalas a /public/img y cambia `wix(...)` por la ruta local.
+ *
+ * Fotos: copias locales en WebP dentro de /public/img/semimaga (convertidas desde el sitio de Wix del colegio).
+ * Cada archivo se llama `<id>-<ancho>x<alto>.webp`; si agregas una foto o cambias un tamaño en `wix(...)`,
+ * hay que generar ese archivo. Con `?img=wix` en la URL la página vuelve a pedirlas a Wix (para comparar).
  */
 export type Lang = 'es' | 'en'
 
-export const wix = (file: string, w = 1200, h = 900) =>
-  `https://static.wixstatic.com/media/${file}/v1/fill/w_${w},h_${h},al_c,q_80,enc_jpg/foto.jpg`
+const FROM_WIX = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('img') === 'wix'
+const BASE = '/img/semimaga/'
 
-export const LOGO = 'https://static.wixstatic.com/media/43c697_5a04aed4cb564ac2b485f54335002e29~mv2.png/v1/fit/w_640,h_240,q_90/logo.png'
+export const wix = (file: string, w = 1200, h = 900) =>
+  FROM_WIX
+    ? `https://static.wixstatic.com/media/${file}/v1/fill/w_${w},h_${h},al_c,q_80,enc_jpg/foto.jpg`
+    : `${BASE}${file.match(/_([0-9a-f]+)~/)![1].slice(0, 12)}-${w}x${h}.webp`
+
+export const LOGO = FROM_WIX
+  ? 'https://static.wixstatic.com/media/43c697_5a04aed4cb564ac2b485f54335002e29~mv2.png/v1/fit/w_640,h_240,q_90/logo.png'
+  : `${BASE}logo.webp`
 
 /* Fotos reales del colegio */
 export const IMG = {
