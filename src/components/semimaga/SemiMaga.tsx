@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ElementType, ReactNode } from 'react'
-import { CONTACT, IMG, LOGO, ejeColors, galleryFiles, landing, magazines, valueColors, waLink, wix } from '../../data/semimaga'
+import { CONTACT, IMG, LOGO, ejeColors, galleryFiles, galleryImg, landing, magazines, valueColors, waLink, wix } from '../../data/semimaga'
 import type { Lang, Seg } from '../../data/semimaga'
 import { WhatsAppIcon } from '../magazine/MagazinePages'
 import EmbeddedMagazine from './EmbeddedMagazine'
@@ -417,7 +417,7 @@ export default function SemiMaga() {
               {galleryFiles.map((file, i) => (
                 <Reveal key={file} delay={(i % 4) * 90} className="group relative mb-4 break-inside-avoid overflow-hidden rounded-3xl shadow-sm">
                   <img
-                    src={wix(file, 800, i % 3 === 0 ? 1000 : 800)}
+                    src={galleryImg(file, i)}
                     alt={t.galleryCaptions[i]}
                     loading="lazy"
                     className="w-full object-cover transition duration-700 group-hover:scale-105"

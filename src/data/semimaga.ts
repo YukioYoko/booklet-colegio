@@ -273,6 +273,9 @@ export const landing: Record<Lang, Landing> = { es, en }
 export const valueColors = VALUE_COLORS
 export const ejeColors = EJE_COLORS
 export const galleryFiles = GALLERY_FILES
+/** URL de una foto de la galería (una de cada tres es vertical). La usan la galería y su precarga,
+ *  así que deben coincidir: si el tamaño difiere, el navegador la descarga dos veces. */
+export const galleryImg = (file: string, i: number) => wix(file, 800, i % 3 === 0 ? 1000 : 800)
 
 /* ───────────── Revistas por nivel ───────────── */
 
@@ -844,4 +847,4 @@ export const magazineImages = (pages: MagPage[]): string[] => [...new Set(pages.
 
 // En segundo plano solo va la galería: cada revista baja sus fotos cuando el visitante se acerca
 // (o elige su nivel), mostrando mientras tanto un skeleton.
-export const semimagaDeferred: Asset[] = GALLERY_FILES.map((f) => img(wix(f, 800, 800)))
+export const semimagaDeferred: Asset[] = GALLERY_FILES.map((f, i) => img(galleryImg(f, i)))
