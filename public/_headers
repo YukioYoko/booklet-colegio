@@ -1,0 +1,8 @@
+# Netlify / Cloudflare Pages. (En Vercel lo mismo está en vercel.json.)
+# Fotos: 30 días en caché; si cambias una, cámbiale el nombre al archivo para que se vuelva a bajar.
+/img/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# JS/CSS del build: llevan hash en el nombre, así que pueden quedarse un año.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

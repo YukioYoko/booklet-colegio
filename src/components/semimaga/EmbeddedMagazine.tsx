@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MagPage } from '../../data/magazine'
-import { magazineImages } from '../../data/semimaga'
+import { magazineImages, slowNetwork } from '../../data/semimaga'
 import { isImageLoaded, loadImage } from '../../hooks/useAssetPreloader'
 import BookFlip from '../BookFlip'
 import MagBook from '../magazine/MagBook'
@@ -9,6 +9,22 @@ import type { Mode } from '../magazine/MagBook'
 const PAGE_RATIO = 3 / 4
 /** Si la revista tarda menos que esto, no vale la pena enseñar el skeleton un instante. */
 const MIN_SKELETON = 700
+/** Fotos que deben estar listas para abrir la revista: portada + primer pliego. El resto llega mientras se hojea. */
+const FIRST = 3
+/** Descargas simultáneas. Pocas a la vez = las primeras páginas llegan antes (con señal mala importa mucho). */
+const CONCURRENCY = 3
+/** GIF transparente de 1×1: ocupa el lugar de una foto que aún no llega (el CSS le pone un brillo de carga). */
+const PENDING = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+/** Copia de la página con las fotos que aún no llegan cambiadas por el placeholder. */
+function withPending(p: MagPage, loaded: Set<string>): MagPage {
+  if (p.kind === 'gallery') {
+    if (p.images.every((im) => loaded.has(im.src))) return p
+    return { ...p, images: p.images.map((im) => (loaded.has(im.src) ? im : { ...im, src: PENDING })) }
+  }
+  if ('image' in p && p.image && !loaded.has(p.image)) return { ...p, image: PENDING } as MagPage
+  return p
+}
 
 const TEXT = {
   es: { loading: 'Preparando la revista', pages: 'páginas' },
@@ -16,50 +32,58 @@ const TEXT = {
 }
 
 /**
- * Descarga las fotos de una revista. Empieza cuando la sección está cerca de la pantalla
- * (o pasados unos segundos, para adelantar trabajo) y reporta el progreso 0–100.
+ * Descarga las fotos de una revista en orden de página, pocas a la vez. Empieza cuando la sección está
+ * cerca de la pantalla (o a los 3.5 s para adelantar trabajo, salvo con señal mala o ahorro de datos).
+ * La revista se abre en cuanto están las primeras `FIRST` fotos; las demás siguen llegando mientras se hojea.
  */
 function useMagazineImages(pages: MagPage[], box: React.RefObject<HTMLDivElement | null>) {
   const srcs = useMemo(() => magazineImages(pages), [pages])
-  // Se evalúa una sola vez al montar: si se recalculara en cada render, al terminar la última
-  // foto cambiaría a true y cancelaría el propio efecto antes de marcar la revista como lista.
-  const [cached] = useState(() => srcs.every(isImageLoaded))
+  const first = useMemo(() => srcs.slice(0, FIRST), [srcs])
+  const [loaded, setLoaded] = useState(() => new Set(srcs.filter(isImageLoaded)))
+  // Se evalúa una sola vez al montar: si ya venían de caché, no se enseña el skeleton.
+  const [cached] = useState(() => first.every(isImageLoaded))
   const [ready, setReady] = useState(cached)
-  const [progress, setProgress] = useState(cached ? 100 : 0)
+  const firstDone = first.filter((s) => loaded.has(s)).length
+  const t0 = useRef(0)
 
+  // Cola: CONCURRENCY "trabajadores" van tomando la siguiente foto en orden de página.
   useEffect(() => {
-    if (cached) return
     let cancelled = false
     let started = false
     const start = () => {
       if (started) return
       started = true
-      const t0 = performance.now()
-      let n = 0
-      Promise.all(
-        srcs.map((s) =>
-          loadImage(s).then(() => {
-            n++
-            if (!cancelled) setProgress(Math.round((n / srcs.length) * 100))
-          }),
-        ),
-      ).then(() => {
-        const wait = Math.max(0, MIN_SKELETON - (performance.now() - t0))
-        setTimeout(() => !cancelled && setReady(true), wait)
-      })
+      t0.current = performance.now()
+      let next = 0
+      const worker = async () => {
+        while (!cancelled && next < srcs.length) {
+          const s = srcs[next++]
+          await loadImage(s)
+          if (!cancelled) setLoaded((prev) => (prev.has(s) ? prev : new Set(prev).add(s)))
+        }
+      }
+      for (let i = 0; i < CONCURRENCY; i++) void worker()
     }
-    // Cerca de la pantalla → empieza ya. Si no, se adelanta igual a los 3.5 s.
     const io = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '900px 0px' })
     if (box.current) io.observe(box.current)
-    const timer = setTimeout(start, 3500)
+    const timer = slowNetwork() ? undefined : setTimeout(start, 3500)
     return () => {
-      cancelled = true
+      cancelled = true // las descargas en curso terminan, pero no se piden más (p. ej. al cambiar de nivel)
       io.disconnect()
       clearTimeout(timer)
     }
-  }, [srcs, cached, box])
+  }, [srcs, box])
 
-  return { ready, progress, skipped: cached }
+  // Abre la revista cuando llegan las primeras fotos (sin parpadear el skeleton si fue muy rápido).
+  useEffect(() => {
+    if (ready || firstDone < first.length) return
+    const id = setTimeout(() => setReady(true), Math.max(0, MIN_SKELETON - (performance.now() - t0.current)))
+    return () => clearTimeout(id)
+  }, [ready, firstDone, first.length])
+
+  const shown = useMemo(() => pages.map((p) => withPending(p, loaded)), [pages, loaded])
+  const progress = first.length ? Math.round((firstDone / first.length) * 100) : 100
+  return { ready, progress, skipped: cached, pages: shown }
 }
 
 /** Silueta de la revista cerrada (portada + barra de controles) con el libro animado al centro. */
@@ -114,7 +138,7 @@ export default function EmbeddedMagazine({ pages, sound, lang = 'es' }: { pages:
   const [vh, setVh] = useState(window.innerHeight)
   const [vw, setVw] = useState(window.innerWidth)
   const [visible, setVisible] = useState(false)
-  const { ready, progress, skipped } = useMagazineImages(pages, box)
+  const { ready, progress, skipped, pages: shownPages } = useMagazineImages(pages, box)
 
   useEffect(() => {
     const el = box.current
@@ -150,7 +174,7 @@ export default function EmbeddedMagazine({ pages, sound, lang = 'es' }: { pages:
           <div className={skipped ? undefined : 'sm-mag-in'}>
             <MagBook
               key={mode}
-              pages={pages}
+              pages={shownPages}
               mode={mode}
               W={W}
               H={H}

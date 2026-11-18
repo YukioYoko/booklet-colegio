@@ -302,7 +302,7 @@ export default function SemiMaga() {
           <div className="mx-auto max-w-6xl">
             <div className="grid items-center gap-12 md:grid-cols-2">
               <Reveal className="relative">
-                <img src={wix(IMG.evento, 1000, 800)} alt={t.about.photoAlt} className="aspect-[5/4] w-full rounded-[2rem] object-cover shadow-xl" />
+                <img src={wix(IMG.evento, 1000, 800)} alt={t.about.photoAlt} loading="lazy" decoding="async"className="aspect-[5/4] w-full rounded-[2rem] object-cover shadow-xl" />
                 <div className="absolute -bottom-6 -right-4 rounded-3xl bg-school-900 px-6 py-5 text-white shadow-2xl md:-right-8">
                   <p className="text-sm font-bold text-white/70">{t.about.tagSmall}</p>
                   <p className="text-xl font-black">{t.about.tagBig}</p>
@@ -355,6 +355,8 @@ export default function SemiMaga() {
                 <img
                   src={wix(b.img, 600, 600)}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="absolute -right-10 -top-10 h-40 w-40 rounded-full object-cover opacity-90 ring-8 ring-[#f6f7fc] transition duration-700 group-hover:scale-110"
                 />
                 <p className="text-sm font-extrabold uppercase tracking-[0.25em] text-[#b5a98f]">{b.k}</p>
@@ -473,7 +475,7 @@ export default function SemiMaga() {
         <section className="px-4 py-24">
           <div className="mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-white shadow-sm ring-1 ring-school-900/5">
             <div className="grid md:grid-cols-[1fr_1.1fr]">
-              <img src={wix(IMG.primTeatro, 900, 900)} alt={t.admPhotoAlt} className="h-64 w-full object-cover md:h-full" />
+              <img src={wix(IMG.primTeatro, 900, 900)} alt={t.admPhotoAlt} loading="lazy" decoding="async"className="h-64 w-full object-cover md:h-full" />
               <div className="p-8 md:p-12">
                 <Reveal as="p" className="text-sm font-extrabold uppercase tracking-[0.25em] text-school-700">{t.admKicker}</Reveal>
                 <Reveal delay={100} as="h2" className="mt-2 text-4xl font-black tracking-tight text-school-900">{t.admTitle}</Reveal>

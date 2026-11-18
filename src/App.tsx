@@ -6,7 +6,7 @@ import Magazine from './components/magazine/Magazine'
 import { criticalAssets, deferredAssets, pages } from './data/content'
 import { interactiveCritical, interactiveDeferred, interactivePages } from './data/interactive'
 import { magazineCritical, magazineDeferred, magazinePages } from './data/magazine'
-import { semimagaCritical, semimagaDeferred } from './data/semimaga'
+import { semimagaCritical, semimagaDeferred, slowNetwork } from './data/semimaga'
 import SemiLoader from './components/semimaga/SemiLoader'
 import SemiMaga from './components/semimaga/SemiMaga'
 import type { Asset } from './hooks/useAssetPreloader'
@@ -41,7 +41,9 @@ export default function App() {
 
   useEffect(() => {
     if (!ready) return
-    preloadInBackground(ASSETS[route].deferred) // el resto se baja mientras leen
+    // El resto se baja mientras leen; con señal mala o ahorro de datos no se adelanta nada
+    // (las fotos de más abajo se piden solas al acercarse, con loading="lazy").
+    if (!(route === 'semimaga' && slowNetwork())) preloadInBackground(ASSETS[route].deferred)
     const t = setTimeout(() => setShowLoader(false), 600) // deja terminar el fade-out
     return () => clearTimeout(t)
   }, [ready])

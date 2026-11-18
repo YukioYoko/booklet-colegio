@@ -10,13 +10,27 @@ import type { MagPage } from './magazine'
  */
 export type Lang = 'es' | 'en'
 
-const FROM_WIX = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('img') === 'wix'
+const HAS_WINDOW = typeof window !== 'undefined'
+const FROM_WIX = HAS_WINDOW && new URLSearchParams(window.location.search).get('img') === 'wix'
 const BASE = '/img/semimaga/'
+
+/**
+ * En pantallas chicas se usan las versiones `-m` (65% del tamaño): en un celular se ven igual de nítidas
+ * y pesan ~45% menos. Se decide una vez al cargar, así la precarga y lo que se pinta piden el mismo archivo.
+ */
+const SMALL = HAS_WINDOW && Math.min(window.innerWidth, window.screen?.width ?? Infinity) < 768
+
+type NetInfo = { saveData?: boolean; effectiveType?: string }
+/** Conexión lenta o "ahorro de datos": entonces no se adelanta ninguna descarga que no se vaya a ver ya. */
+export const slowNetwork = (): boolean => {
+  const c = HAS_WINDOW ? (navigator as Navigator & { connection?: NetInfo }).connection : undefined
+  return !!c && (!!c.saveData || /(^|-)2g|3g/.test(c.effectiveType ?? ''))
+}
 
 export const wix = (file: string, w = 1200, h = 900) =>
   FROM_WIX
     ? `https://static.wixstatic.com/media/${file}/v1/fill/w_${w},h_${h},al_c,q_80,enc_jpg/foto.jpg`
-    : `${BASE}${file.match(/_([0-9a-f]+)~/)![1].slice(0, 12)}-${w}x${h}.webp`
+    : `${BASE}${file.match(/_([0-9a-f]+)~/)![1].slice(0, 12)}-${w}x${h}${SMALL ? '-m' : ''}.webp`
 
 export const LOGO = FROM_WIX
   ? 'https://static.wixstatic.com/media/43c697_5a04aed4cb564ac2b485f54335002e29~mv2.png/v1/fit/w_640,h_240,q_90/logo.png'

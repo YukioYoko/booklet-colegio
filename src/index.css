@@ -282,6 +282,13 @@ html:has(.lapaz) { scroll-behavior: smooth; }
 }
 @keyframes sm-shimmer { to { transform: translateX(100%); } }
 .sm-bone { border-radius: 9999px; background: rgb(255 255 255 / 0.1); }
+/* Foto de revista que aún no llega (src = GIF transparente): brillo de carga sobre tono papel. */
+.mag-content img[src^="data:image/gif"] {
+  background: linear-gradient(100deg, #e7e2d9 30%, #f3efe7 50%, #e7e2d9 70%) 0 0 / 250% 100%;
+  animation: mag-pending 1.5s ease-in-out infinite;
+}
+@keyframes mag-pending { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
 /* Sin filter: un blur sobre el contenedor aplanaría el 3D de las hojas mientras dura. */
 @keyframes sm-mag-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
 .sm-mag-in { animation: sm-mag-in .8s cubic-bezier(.2, .8, .2, 1) both; }
