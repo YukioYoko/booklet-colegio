@@ -132,7 +132,18 @@ function MagazineSkeleton({ W, H, progress, lang, count }: { W: number; H: numbe
 }
 
 /** La misma revista de /magazine, pero dimensionada para vivir dentro de una sección de la landing. */
-export default function EmbeddedMagazine({ pages, sound, lang = 'es' }: { pages: MagPage[]; sound: boolean; lang?: 'es' | 'en' }) {
+export default function EmbeddedMagazine({
+  pages,
+  sound,
+  lang = 'es',
+  reserve,
+}: {
+  pages: MagPage[]
+  sound: boolean
+  lang?: 'es' | 'en'
+  /** Alto (px) que ocupa lo demás en pantalla; sin él, la revista usa ~80% del alto (como en la landing). */
+  reserve?: number
+}) {
   const box = useRef<HTMLDivElement>(null)
   const [cw, setCw] = useState(0)
   const [vh, setVh] = useState(window.innerHeight)
@@ -160,7 +171,8 @@ export default function EmbeddedMagazine({ pages, sound, lang = 'es' }: { pages:
   }, [])
 
   const mode: Mode = cw >= 800 && vw / vh >= 1.05 ? 'spread' : 'single'
-  const maxH = Math.min(vh * 0.8, 860) - 90 // deja espacio para los controles
+  // Deja espacio para los controles (y, con `reserve`, para el header y la pill).
+  const maxH = reserve != null ? Math.max(320, Math.min(vh - reserve, 900)) : Math.min(vh * 0.8, 860) - 90
   const W = Math.max(
     200,
     Math.floor(mode === 'spread' ? Math.min((cw - 40) / 2, maxH * PAGE_RATIO) : Math.min(cw - 16, maxH * PAGE_RATIO)),

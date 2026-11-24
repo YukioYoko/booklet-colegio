@@ -13,6 +13,7 @@ npm run dev
 | `/interactive` | Versión interactiva (páginas en computadora, scroll en celular) | `src/data/interactive.ts` |
 | `/magazine` | Revista para hojear, con páginas que se voltean arrastrándolas | `src/data/magazine.ts` |
 | `/semimaga` | Landing del colegio + revistas de Preescolar y Primaria (selector) con admisión por WhatsApp | `src/data/semimaga.ts` |
+| `/booklet` | Solo el header de /semimaga y las revistas con el selector Preescolar / Primaria (`?nivel=primaria` abre Primaria) | `src/data/semimaga.ts` |
 
 `/magazine?p=7` abre la revista directamente en la página 7.
 

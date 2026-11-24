@@ -137,6 +137,7 @@ export default function Booklet({ pages }: { pages: Page[] }) {
         <a href="/interactive" className="underline-offset-4 hover:text-paper hover:underline">✨ Versión interactiva</a>
         <a href="/magazine" className="underline-offset-4 hover:text-paper hover:underline">📖 Hojear la revista</a>
         <a href="/semimaga" className="underline-offset-4 hover:text-paper hover:underline">🏫 Landing + revistas</a>
+        <a href="/booklet" className="underline-offset-4 hover:text-paper hover:underline">📚 Solo revistas</a>
       </div>
     </main>
   )
