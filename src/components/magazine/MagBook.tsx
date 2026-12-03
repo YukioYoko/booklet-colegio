@@ -13,13 +13,22 @@ type Props = {
   /** Ancho y alto de UNA página, en px. */
   W: number
   H: number
-  startPage: number
-  onPageChange: (page: number) => void
+  /** Página con la que abre (0 = portada). */
+  startPage?: number
+  onPageChange?: (page: number) => void
   sound: boolean
   /** false cuando la revista está fuera de pantalla (p. ej. dentro de una landing): no escucha el teclado ni hace la "probadita". */
   visible?: boolean
   /** Idioma de los controles de la revista. */
   lang?: 'es' | 'en'
+}
+
+/** Colores de los controles (pensados para fondo blanco: la revista vive en un iframe sobre la página del colegio). */
+const c = {
+  bar: 'text-school-900',
+  prev: 'bg-school-900/[0.06] ring-1 ring-school-900/10 hover:bg-school-900/10',
+  label: 'text-slate-500',
+  hint: 'text-[#2f7d1f]',
 }
 
 const UI = {
@@ -60,7 +69,7 @@ const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').m
  * - "single": una página (celular). Cada hoja muestra una página y gira hacia la izquierda.
  * Los ángulos se manejan fuera de React (directo en el DOM) para que el arrastre vaya a 60 fps.
  */
-export default function MagBook({ pages, mode, W, H, startPage, onPageChange, sound, visible = true, lang = 'es' }: Props) {
+export default function MagBook({ pages, mode, W, H, startPage = 0, onPageChange, sound, visible = true, lang = 'es' }: Props) {
   const t = UI[lang]
   const spread = mode === 'spread'
 
@@ -99,7 +108,7 @@ export default function MagBook({ pages, mode, W, H, startPage, onPageChange, so
     (f: number) => {
       flippedRef.current = f
       setFlippedState(f)
-      onPageRef.current(pageOf(f))
+      onPageRef.current?.(pageOf(f))
       setHint(false)
     },
     [pageOf],
@@ -213,10 +222,6 @@ export default function MagBook({ pages, mode, W, H, startPage, onPageChange, so
     },
     [maxF, setFlipped, animate],
   )
-
-  const goToPageRef = useRef((p: number) => goTo(toFlipped(p)))
-  goToPageRef.current = (p: number) => goTo(toFlipped(p))
-  const onJump = useCallback((p: number) => goToPageRef.current(p), [])
 
   /* ── Teclado ── */
   useEffect(() => {
@@ -423,13 +428,13 @@ export default function MagBook({ pages, mode, W, H, startPage, onPageChange, so
             >
               <div className="mag-face mag-front">
                 <div className="mag-content">
-                  <MagazinePageView page={pages[leaf.front]} n={leaf.front} side="right" onJump={onJump} />
+                  <MagazinePageView page={pages[leaf.front]} n={leaf.front} side="right" />
                 </div>
               </div>
               <div className="mag-face mag-back">
                 <div className="mag-content">
                   {leaf.back !== null ? (
-                    <MagazinePageView page={pages[leaf.back]} n={leaf.back} side="left" onJump={onJump} />
+                    <MagazinePageView page={pages[leaf.back]} n={leaf.back} side="left" />
                   ) : (
                     <BlankPage />
                   )}
@@ -463,19 +468,19 @@ export default function MagBook({ pages, mode, W, H, startPage, onPageChange, so
       </div>
 
       {/* Controles */}
-      <div className="flex w-full max-w-xl items-center gap-3 px-2 text-paper">
+      <div className={`flex w-full max-w-xl items-center gap-3 px-2 ${c.bar}`}>
         <button
           onClick={prev}
           disabled={flipped === 0}
           aria-label={t.prev}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30"
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition disabled:opacity-30 ${c.prev}`}
         >
           ←
         </button>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <p className="truncate text-center text-xs tabular-nums text-paper/70" aria-live="polite">
+          <p className={`truncate text-center text-xs tabular-nums ${c.label}`} aria-live="polite">
             {hint ? (
-              <span className="text-school-gold">
+              <span className={c.hint}>
                 <span className="mag-hand mr-1.5 inline-block">👆</span>
                 {hover ? t.hintHover : t.hintTouch}
               </span>
@@ -513,5 +518,5 @@ function stack(n: number, dir: 1 | -1) {
     { length: layers },
     (_, k) => `${dir * (k + 1) * 0.9}px ${(k + 1) * 0.6}px 0 ${k % 2 ? '#efe9dc' : '#d8cfbc'}`,
   )
-  return [...edges, `${dir * 6}px 18px 40px rgb(0 0 0 / 0.45)`].join(', ')
+  return [...edges, `${dir * 4}px 14px 34px rgb(20 23 155 / 0.16)`].join(', ')
 }

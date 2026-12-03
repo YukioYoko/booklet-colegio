@@ -2,7 +2,7 @@ import { memo } from 'react'
 import type { ReactNode } from 'react'
 import type { MagPage } from '../../data/magazine'
 
-export type Side = 'left' | 'right'
+type Side = 'left' | 'right'
 
 /**
  * Todas las medidas usan `em` y la letra base se escala con el ancho de la hoja (cqw),
@@ -31,7 +31,7 @@ function Kicker({ children, light }: { children: ReactNode; light?: boolean }) {
   )
 }
 
-export function WhatsAppIcon({ className = '' }: { className?: string }) {
+function WhatsAppIcon({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
       <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.2 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Z" />
@@ -43,9 +43,9 @@ export function WhatsAppIcon({ className = '' }: { className?: string }) {
   )
 }
 
-type ViewProps ={ page: MagPage; n: number; side: Side; onJump: (page: number) => void }
+type ViewProps = { page: MagPage; n: number; side: Side }
 
-function MagazinePageViewInner({ page, n, side, onJump }: ViewProps) {
+function MagazinePageViewInner({ page, n, side }: ViewProps) {
   switch (page.kind) {
     case 'cover':
       return (
@@ -77,66 +77,6 @@ function MagazinePageViewInner({ page, n, side, onJump }: ViewProps) {
         </div>
       )
 
-    case 'editorial':
-      return (
-        <div className="relative flex h-full flex-col p-[2em] pb-[3.2em]">
-          <Kicker>{page.kicker}</Kicker>
-          <h2 className="mt-[0.4em] font-display text-[2.3em] font-extrabold leading-[1.05] text-school-900">{page.title}</h2>
-          <div className="mt-[1em] columns-2 gap-[1.4em] text-[0.74em] leading-[1.55] text-stone-700 [column-rule:1px_solid_rgb(0_0_0/0.08)]">
-            {page.paragraphs.map((p, i) => (
-              <p
-                key={i}
-                className={`mb-[0.8em] ${
-                  i === 0
-                    ? 'first-letter:float-left first-letter:mr-[0.08em] first-letter:font-display first-letter:text-[3.6em] first-letter:font-black first-letter:leading-[0.8] first-letter:text-school-700'
-                    : ''
-                }`}
-              >
-                {p}
-              </p>
-            ))}
-          </div>
-          <div className="mt-auto flex items-center gap-[0.8em] border-t border-stone-300 pt-[0.9em]">
-            <img src={page.image} alt="" draggable={false} className="h-[3.2em] w-[3.2em] rounded-full object-cover grayscale" />
-            <div>
-              <p className="font-display text-[1.1em] font-bold italic text-school-900">{page.signature}</p>
-              <p className="text-[0.65em] uppercase tracking-[0.2em] text-stone-500">{page.role}</p>
-            </div>
-          </div>
-          <Folio n={n} side={side} />
-        </div>
-      )
-
-    case 'contents':
-      return (
-        <div className="relative flex h-full flex-col p-[2em] pb-[3.2em]">
-          <h2 className="font-display text-[3.4em] font-black leading-none text-school-900">{page.title}</h2>
-          <span className="mt-[0.5em] h-[3px] w-[3em] bg-school-gold" />
-          <ol className="mt-[1em] flex-1">
-            {page.entries.map((e) => (
-              <li key={e.page}>
-                <button
-                  data-no-flip
-                  onClick={() => onJump(e.page)}
-                  className="group flex w-full items-baseline gap-[0.8em] border-b border-stone-300/70 py-[0.55em] text-left"
-                >
-                  <span className="w-[1.6em] font-display text-[1.5em] font-black text-school-gold">{String(e.page).padStart(2, '0')}</span>
-                  <span className="flex-1">
-                    <span className="block text-[0.58em] uppercase tracking-[0.22em] text-stone-500">{e.section}</span>
-                    <span className="block font-display text-[1.15em] font-bold text-school-900 transition group-hover:translate-x-[0.3em] group-hover:text-school-700">
-                      {e.label}
-                    </span>
-                  </span>
-                  <span className="text-[0.8em] text-stone-400 transition group-hover:text-school-700">→</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <img src={page.image} alt="" draggable={false} className="mt-[1em] h-[22%] w-full object-cover" />
-          <Folio n={n} side={side} />
-        </div>
-      )
-
     case 'quote':
       return (
         <div className="relative flex h-full flex-col">
@@ -164,26 +104,6 @@ function MagazinePageViewInner({ page, n, side, onJump }: ViewProps) {
             <p className="mt-[0.7em] text-[0.82em] leading-[1.5] text-paper/85">{page.body}</p>
           </div>
           <Folio n={n} side={side} light />
-        </div>
-      )
-
-    case 'values':
-      return (
-        <div className="relative flex h-full flex-col p-[2em] pb-[3.2em]">
-          <Kicker>{page.kicker}</Kicker>
-          <h2 className="mt-[0.3em] font-display text-[2.4em] font-extrabold leading-none text-school-900">{page.title}</h2>
-          <div className="mt-[1.2em] grid flex-1 grid-cols-2 gap-x-[1.2em] gap-y-[1em]">
-            {page.items.map((it, i) => (
-              <div key={it.title} className="flex flex-col border-t-[3px] border-school-900 pt-[0.6em]">
-                <span className="font-display text-[3em] font-black leading-none text-transparent [-webkit-text-stroke:1.5px_var(--color-school-gold)]">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-[0.2em] font-display text-[1.25em] font-bold text-school-900">{it.title}</h3>
-                <p className="mt-[0.3em] text-[0.72em] leading-[1.5] text-stone-600">{it.body}</p>
-              </div>
-            ))}
-          </div>
-          <Folio n={n} side={side} />
         </div>
       )
 
@@ -250,29 +170,6 @@ function MagazinePageViewInner({ page, n, side, onJump }: ViewProps) {
         </div>
       )
     }
-
-    case 'contact':
-      return (
-        <div className="relative flex h-full flex-col bg-school-700 p-[2em] pb-[3.2em] text-paper">
-          <Kicker light>{page.kicker}</Kicker>
-          <h2 className="mt-[0.4em] font-display text-[3.6em] font-black leading-[0.9]">{page.title}</h2>
-          <p className="mt-[0.8em] text-[0.85em] leading-[1.5] text-paper/85">{page.body}</p>
-          <div className="mt-auto space-y-[0.3em] text-[0.8em] text-paper/85">
-            {page.lines.map((l) => (
-              <p key={l}>{l}</p>
-            ))}
-          </div>
-          <a
-            data-no-flip
-            href={`mailto:${page.email}?subject=${encodeURIComponent('Quiero agendar una visita')}`}
-            className="mt-[1em] block rounded-full bg-school-gold py-[0.7em] text-center text-[0.85em] font-bold text-school-900 transition hover:brightness-110"
-          >
-            Agendar visita ✉
-          </a>
-          <p className="mt-[0.5em] text-center text-[0.62em] text-paper/60">{page.email}</p>
-          <Folio n={n} side={side} light />
-        </div>
-      )
 
     case 'list': {
       const dark = page.tone === 'dark'

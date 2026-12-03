@@ -1,44 +1,57 @@
-import { useEffect, useState } from 'react'
-import { landing } from '../../data/semimaga'
-import { MagazinePicker, SiteHeader, useLang } from './shared'
-import type { Level } from './shared'
+import { useEffect, useRef, useState } from 'react'
+import type { Lang, Level } from '../../data/revistas'
+import MagazinePicker from './MagazinePicker'
 
-const TITLE = { es: 'Colegio La Paz · Revistas', en: 'Colegio La Paz · Magazines' }
-const STAGE_BG = '#0d0f52'
+/** Mensaje que recibe la página que contiene el iframe para ajustar su alto. */
+export const HEIGHT_MESSAGE = 'clp-booklet:height'
+
+const IN_IFRAME = window.parent !== window
+const TITLE: Record<Lang, string> = { es: 'Colegio La Paz · Revistas', en: 'Colegio La Paz · Magazines' }
 
 /**
- * /booklet: solo la barra superior de /semimaga y las revistas con su selector Preescolar / Primaria.
- * Los enlaces del menú llevan a las secciones de la landing completa (/semimaga).
+ * /booklet: las revistas de Preescolar y Primaria con su selector, pensadas para incrustarse con un iframe
+ * en una página de fondo blanco (ver README → "Incrustar las revistas").
+ * - Fondo transparente: se ve el fondo de la página que lo contiene.
+ * - La revista se ajusta al espacio disponible y avisa su alto a la página padre (postMessage)
+ *   para que el iframe crezca o se encoja solo.
+ * - Idioma con `?lang=en` y nivel con `?nivel=primaria`.
  */
 export default function BookletPage() {
-  const [lang, setLang] = useLang(TITLE)
-  const [level, setLevel] = useState<Level>(() =>
-    new URLSearchParams(window.location.search).get('nivel') === 'primaria' ? 'primaria' : 'preescolar',
-  )
-  const t = landing[lang]
+  const params = new URLSearchParams(window.location.search)
+  const lang: Lang = params.get('lang') === 'en' ? 'en' : 'es'
+  const [level, setLevel] = useState<Level>(params.get('nivel') === 'primaria' ? 'primaria' : 'preescolar')
+  const content = useRef<HTMLDivElement>(null)
 
-  // Fondo del body igual al escenario, para que el rebote del scroll en celular no muestre blanco.
   useEffect(() => {
-    document.body.style.background = STAGE_BG
-    return () => {
-      document.body.style.background = ''
-    }
+    document.documentElement.lang = lang
+    document.title = TITLE[lang]
+  }, [lang])
+
+  // Fondo transparente; colorScheme 'light' evita que el navegador le ponga un fondo opaco al iframe en modo oscuro.
+  useEffect(() => {
+    document.documentElement.style.colorScheme = 'light'
   }, [])
 
-  const nav = [
-    { href: '/semimaga#nosotros', label: t.nav.about },
-    { href: '/semimaga#valores', label: t.nav.values },
-    { href: '#revistas-selector', label: t.nav.magazines },
-    { href: '/semimaga#contacto', label: t.nav.contact },
-  ]
+  // Avisa a la página padre el alto del contenido cada vez que cambia.
+  useEffect(() => {
+    const el = content.current
+    if (!el || !IN_IFRAME) return
+    let last = 0
+    const ro = new ResizeObserver(() => {
+      const height = Math.ceil(el.getBoundingClientRect().height)
+      if (height === last) return
+      last = height
+      window.parent.postMessage({ type: HEIGHT_MESSAGE, height }, '*')
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   return (
-    <main className="lapaz sm-stage flex min-h-dvh flex-col overflow-x-clip font-sans text-white antialiased">
-      <SiteHeader t={t} lang={lang} setLang={setLang} solid homeHref="/semimaga" nav={nav} />
-
-      <div key={lang} className="sm-lang mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-8 pt-24 md:pt-28">
-        {/* reserve ≈ margen superior (112) + pill y sonido (135) + controles (65) + margen inferior (32) */}
-        <MagazinePicker t={t} lang={lang} level={level} setLevel={setLevel} reserve={350} />
+    <main className="flex min-h-dvh flex-col justify-center overflow-x-clip text-slate-700 antialiased">
+      <div ref={content} className="mx-auto w-full max-w-6xl px-3 py-4">
+        {/* reserve ≈ pill y sonido (100) + controles (65) + márgenes (40) */}
+        <MagazinePicker lang={lang} level={level} setLevel={setLevel} reserve={210} heightFrom={IN_IFRAME ? 'screen' : 'window'} />
       </div>
     </main>
   )

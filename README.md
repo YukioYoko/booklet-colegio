@@ -1,33 +1,80 @@
-# Booklet del Colegio — React + TypeScript + Tailwind
+# Revistas Colegio La Paz — React + TypeScript + Tailwind
+
+Revistas de **Preescolar** y **Primaria** (español e inglés) que se hojean como una revista real, pensadas para incrustarse con un iframe en el sitio del colegio.
 
 ## Correr
+
 ```bash
 npm install
-npm run dev
+npm run dev       # desarrollo
+npm run build     # versión para publicar (carpeta dist/)
+npm run preview   # probar la versión publicada en local
 ```
 
-## Versiones
-| Ruta | Qué es | Contenido en |
-|---|---|---|
-| `/` | Booklet clásico | `src/data/content.ts` |
-| `/interactive` | Versión interactiva (páginas en computadora, scroll en celular) | `src/data/interactive.ts` |
-| `/magazine` | Revista para hojear, con páginas que se voltean arrastrándolas | `src/data/magazine.ts` |
-| `/semimaga` | Landing del colegio + revistas de Preescolar y Primaria (selector) con admisión por WhatsApp | `src/data/semimaga.ts` |
-| `/booklet` | Solo el header de /semimaga y las revistas con el selector Preescolar / Primaria (`?nivel=primaria` abre Primaria) | `src/data/semimaga.ts` |
+## Páginas
 
-`/magazine?p=7` abre la revista directamente en la página 7.
+| Ruta | Qué es |
+|---|---|
+| `/booklet` (o `/`) | Las revistas con el selector Preescolar / Primaria. Fondo transparente: es lo que va dentro del iframe. |
+| `/lapaz` | Página de prueba: réplica del header de www.lapaz.edu.mx con `/booklet` en un iframe. Sirve para probar los parámetros. |
 
-## Cómo funciona la carga
-- `useAssetPreloader` precarga imágenes (`img.decode()`) y videos (`canplaythrough`) y reporta el progreso 0–100%.
-- La pantalla de carga espera solo las **primeras 3 páginas** (`CRITICAL_PAGES` en `src/data/content.ts`); el resto se descarga en segundo plano mientras leen.
-- Si quieres que espere TODO, en `App.tsx` usa `allAssets` en lugar de `criticalAssets`.
-- Cada archivo tiene un tiempo límite (12 s) para que la carga nunca se quede atorada.
+Parámetros de `/booklet`: `?nivel=primaria` abre Primaria y `?lang=en` la muestra en inglés (p. ej. `/booklet?nivel=primaria&lang=en`).
+En `/lapaz` funcionan igual y se pasan al iframe: `/lapaz?nivel=primaria`.
 
-## Para que carguen rápido (lo más importante)
-1. **Imágenes en WebP/AVIF**, máximo ~1600 px de ancho, idealmente < 300 KB c/u (usa squoosh.app).
-2. **Videos en MP4 (H.264)**, 720p, comprimidos; < 10 MB. Con ffmpeg:
-   `ffmpeg -i entrada.mov -vf scale=-2:720 -c:v libx264 -crf 28 -preset veryfast -movflags +faststart -an salida.mp4`
-   (`+faststart` permite empezar a reproducir antes de bajar todo el archivo; quita `-an` si necesita audio.)
-3. Siempre pon un `poster` (imagen) a cada video.
-4. Pon tus archivos en `/public/img` y `/public/video` y cambia las rutas en `src/data/content.ts`.
-5. Publica en Vercel o Netlify (usan CDN automáticamente).
+## Incrustar las revistas en el sitio del colegio
+
+```html
+<iframe id="clp-revistas" title="Revistas Colegio La Paz"
+  style="display:block; width:100%; height:760px; border:0" loading="lazy"></iframe>
+<script>
+  (function () {
+    var DOMINIO = 'https://TU-DOMINIO'
+    var iframe = document.getElementById('clp-revistas')
+
+    // 1) Pasa ?nivel= y ?lang= de esta página al iframe.
+    var desde = new URLSearchParams(location.search)
+    var hacia = new URLSearchParams()
+    ;['nivel', 'lang'].forEach(function (k) {
+      if (desde.get(k)) hacia.set(k, desde.get(k))
+    })
+    var q = hacia.toString()
+    iframe.src = DOMINIO + '/booklet' + (q ? '?' + q : '')
+
+    // 2) Ajusta el alto del iframe al de la revista.
+    window.addEventListener('message', function (e) {
+      if (e.origin !== DOMINIO) return
+      if (e.data && e.data.type === 'clp-booklet:height') iframe.style.height = e.data.height + 'px'
+    })
+  })()
+</script>
+```
+
+- Cambia `TU-DOMINIO` por el dominio donde publiques este proyecto.
+- Sin el `<script>` también funciona con `src="https://TU-DOMINIO/booklet"` fijo: la revista se centra en los 760 px del iframe.
+- Si usas `sandbox` en el iframe, incluye `allow-scripts allow-same-origin allow-popups` (los botones de WhatsApp abren otra pestaña).
+
+## Editar contenido
+
+Todo el texto de las revistas está en `src/data/revistas.ts` (`preescolarEs`, `preescolarEn`, `primariaEs`, `primariaEn`).
+
+**Fotos pendientes:** donde falta una foto hay un recuadro "Foto pendiente" — en el código, `pendiente('Tema')`.
+Para llenarla, copia la foto a `public/img/revistas/` y cambia `pendiente('Tema')` por su ruta, p. ej. `'/img/revistas/dia-de-muertos.jpg'`.
+Cada foto aparece dos veces (español e inglés).
+
+**Tipografía:** la del sitio del colegio es Visby Round CF (comercial). Mientras no estén sus archivos se usa Quicksand;
+las instrucciones para activarla están al inicio de `src/index.css`.
+
+## Estructura
+
+```
+src/
+  App.tsx                         rutas (/lapaz y /booklet)
+  index.css                       colores, tipografía y estilos de la revista
+  data/revistas.ts                contenido de las revistas (ES/EN) y fotos
+  data/magazine.ts                tipos de página
+  lib/images.ts                   descarga de fotos (una sola vez, decodificadas)
+  components/booklet/             página /booklet: selector, carga progresiva y skeleton
+  components/magazine/            la revista: hojas en 3D, páginas y sonido
+  components/lapaz/LapazPage.tsx  página de prueba /lapaz
+public/img/revistas/              fotos en WebP (normal y "-m" para celular)
+```
