@@ -1,2 +1,4 @@
 /dist
 /node_modules
+# Fotos originales (ya convertidas a WebP en public/img/revistas)
+fotos nuevas/

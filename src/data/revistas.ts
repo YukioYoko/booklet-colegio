@@ -33,6 +33,9 @@ const wix = (file: string, w: number, h: number) =>
 
 export const LOGO = `${BASE}logo.webp`
 
+/** Foto nueva (no viene de Wix), ya convertida: /img/revistas/<nombre>-<ancho>x<alto>.webp, más su `-m`. */
+const foto = (nombre: string, w: number, h: number) => `${BASE}${nombre}-${w}x${h}${SMALL ? '-m' : ''}.webp`
+
 /* Fotos reales del colegio (ids de Wix: con ellos se nombraron los archivos locales). */
 const IMG = {
   mariposaNino: '43c697_c9d80212db8646c0af208f984296000a~mv2.jpg',
@@ -60,7 +63,8 @@ const WHATSAPP = '523318317000'
 /**
  * Foto pendiente: recuadro con el tema escrito, para saber qué foto va en ese lugar.
  * Para llenarla, cambia `pendiente('Tema')` por la foto: una ruta local ('/img/revistas/mi-foto.jpg',
- * con el archivo dentro de /public/img/revistas) o `wix(IMG.algo, ancho, alto)` si ya está en la lista IMG.
+ * con el archivo dentro de /public/img/revistas), `foto('nombre', ancho, alto)` si ya se convirtió a WebP
+ * (con su versión -m), o `wix(IMG.algo, ancho, alto)` si ya está en la lista IMG.
  */
 const pendiente = (tema: string, forma: 'cuadrada' | 'ancha' | 'alta' = 'cuadrada') => {
   const t = tema.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -161,14 +165,14 @@ const preescolarEs: MagPage[] = [
       { src: wix(IMG.robotica2, 700, 700), caption: 'Robótica' },
       { src: wix(IMG.vidaPractica, 800, 800), caption: 'Vida práctica' },
       { src: pendiente('Matemáticas constructivas'), caption: 'Matemáticas constructivas' },
-      { src: pendiente('Special Kid Project'), caption: 'Special Kid Project' },
+      { src: foto('pre-special-kid', 700, 700), caption: 'Special Kid Project' },
     ],
   },
   {
     kind: 'feature',
     kicker: 'Proyecto de la sección',
     title: 'Special Kid Project',
-    image: pendiente('Special Kid Project'),
+    image: foto('pre-special-kid', 1000, 600),
     caption: 'Special Kid Project',
     // TODO: texto pendiente — describir el proyecto.
     body: 'Texto pendiente: aquí va la descripción del Special Kid Project, un proyecto muy particular de Preescolar.',
@@ -177,7 +181,7 @@ const preescolarEs: MagPage[] = [
     kind: 'schedule',
     kicker: 'Después de clases',
     title: 'Deporte, huerto y más',
-    image: pendiente('Deportes en Preescolar', 'ancha'),
+    image: foto('pre-huerto-tkd', 1400, 560),
     blocks: [
       { title: 'Deportes', items: ['Programa Neuromotor'] },
       { title: 'Taller de Huerto', items: ['Aprendemos a cuidar nuestro entorno'] },
@@ -201,9 +205,9 @@ const preescolarEs: MagPage[] = [
     kicker: 'Festejos',
     title: 'Celebramos juntos',
     images: [
-      { src: pendiente('Día de Muertos'), caption: 'Día de Muertos' },
-      { src: pendiente('Thanksgiving'), caption: 'Thanksgiving' },
-      { src: pendiente('Christmas'), caption: 'Christmas' },
+      { src: foto('pre-halloween', 700, 700), caption: 'Halloween' },
+      { src: foto('pre-thanksgiving', 700, 700), caption: 'Thanksgiving' },
+      { src: foto('pre-christmas', 700, 700), caption: 'Christmas' },
       { src: pendiente('Miniolimpiadas'), caption: 'Miniolimpiadas' },
     ],
   },
@@ -310,14 +314,14 @@ const preescolarEn: MagPage[] = [
       { src: wix(IMG.robotica2, 700, 700), caption: 'Robotics' },
       { src: wix(IMG.vidaPractica, 800, 800), caption: 'Practical life' },
       { src: pendiente('Matemáticas constructivas'), caption: 'Constructive math' },
-      { src: pendiente('Special Kid Project'), caption: 'Special Kid Project' },
+      { src: foto('pre-special-kid', 700, 700), caption: 'Special Kid Project' },
     ],
   },
   {
     kind: 'feature',
     kicker: 'A Preschool project',
     title: 'Special Kid Project',
-    image: pendiente('Special Kid Project'),
+    image: foto('pre-special-kid', 1000, 600),
     caption: 'Special Kid Project',
     // TODO: pending text — describe the project.
     body: 'Pending text: the description of the Special Kid Project, a very special Preschool project, goes here.',
@@ -326,7 +330,7 @@ const preescolarEn: MagPage[] = [
     kind: 'schedule',
     kicker: 'After school',
     title: 'Sports, garden & more',
-    image: pendiente('Deportes en Preescolar', 'ancha'),
+    image: foto('pre-huerto-tkd', 1400, 560),
     blocks: [
       { title: 'Sports', items: ['Neuromotor Program'] },
       { title: 'Garden workshop', items: ['We learn to care for our environment'] },
@@ -350,9 +354,9 @@ const preescolarEn: MagPage[] = [
     kicker: 'Celebrations',
     title: 'We celebrate together',
     images: [
-      { src: pendiente('Día de Muertos'), caption: 'Day of the Dead' },
-      { src: pendiente('Thanksgiving'), caption: 'Thanksgiving' },
-      { src: pendiente('Christmas'), caption: 'Christmas' },
+      { src: foto('pre-halloween', 700, 700), caption: 'Halloween' },
+      { src: foto('pre-thanksgiving', 700, 700), caption: 'Thanksgiving' },
+      { src: foto('pre-christmas', 700, 700), caption: 'Christmas' },
       { src: pendiente('Miniolimpiadas'), caption: 'Mini Olympics' },
     ],
   },
