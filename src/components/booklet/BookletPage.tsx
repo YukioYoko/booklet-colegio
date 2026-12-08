@@ -15,10 +15,13 @@ const TITLE: Record<Lang, string> = { es: 'Colegio La Paz · Revistas', en: 'Col
  * - La revista se ajusta al espacio disponible y avisa su alto a la página padre (postMessage)
  *   para que el iframe crezca o se encoja solo.
  * - Idioma con `?lang=en` y nivel con `?nivel=primaria`.
+ * - `?alto=fijo`: para un iframe de alto fijo (p. ej. el elemento HTML de Wix, que no puede crecer solo):
+ *   la revista se ajusta al alto del iframe en vez de al de la pantalla.
  */
 export default function BookletPage() {
   const params = new URLSearchParams(window.location.search)
   const lang: Lang = params.get('lang') === 'en' ? 'en' : 'es'
+  const fixedHeight = params.get('alto') === 'fijo'
   const [level, setLevel] = useState<Level>(params.get('nivel') === 'primaria' ? 'primaria' : 'preescolar')
   const content = useRef<HTMLDivElement>(null)
 
@@ -51,7 +54,7 @@ export default function BookletPage() {
     <main className="flex min-h-dvh flex-col justify-center overflow-x-clip text-slate-700 antialiased">
       <div ref={content} className="mx-auto w-full max-w-6xl px-3 py-4">
         {/* reserve ≈ pill y sonido (100) + controles (65) + márgenes (40) */}
-        <MagazinePicker lang={lang} level={level} setLevel={setLevel} reserve={210} heightFrom={IN_IFRAME ? 'screen' : 'window'} />
+        <MagazinePicker lang={lang} level={level} setLevel={setLevel} reserve={210} heightFrom={IN_IFRAME && !fixedHeight ? 'screen' : 'window'} />
       </div>
     </main>
   )

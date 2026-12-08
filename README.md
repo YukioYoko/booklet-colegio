@@ -53,6 +53,40 @@ En `/lapaz` funcionan igual y se pasan al iframe: `/lapaz?nivel=primaria`.
 - Sin el `<script>` también funciona con `src="https://TU-DOMINIO/booklet"` fijo: la revista se centra en los 760 px del iframe.
 - Si usas `sandbox` en el iframe, incluye `allow-scripts allow-same-origin allow-popups` (los botones de WhatsApp abren otra pestaña).
 
+### En Wix
+
+Wix mete el código en su propio iframe de alto fijo, así que ahí se usa `?alto=fijo` (la revista se ajusta a la caja).
+
+1. **Agregar** → **Insertar código / Embed** → **Insertar sitio** (*Embed a site*) y pega la dirección:
+   `https://TU-DOMINIO/booklet?alto=fijo` (o `...?alto=fijo&nivel=primaria` para abrir Primaria).
+2. Ajusta la caja: ancho completo y ~760 px de alto en computadora; en el editor móvil, ~760 px también.
+
+Para que la página de Wix pase `?nivel=` a la revista y siga el idioma del sitio (ES/EN), activa el **Modo desarrollador (Velo)**,
+ponle a la caja el ID `revistas` y pega esto en el código de la página:
+
+```js
+import wixLocationFrontend from 'wix-location-frontend'
+import wixWindowFrontend from 'wix-window-frontend'
+
+const REVISTA = 'https://TU-DOMINIO/booklet'
+
+$w.onReady(() => {
+  const query = wixLocationFrontend.query
+  const p = new URLSearchParams({ alto: 'fijo' })
+
+  if ((query.nivel || '').toLowerCase() === 'primaria') p.set('nivel', 'primaria')
+
+  const idioma = (query.lang || wixWindowFrontend.multilingual.currentLanguage || 'es').toLowerCase()
+  if (idioma.startsWith('en')) p.set('lang', 'en')
+
+  $w('#revistas').src = REVISTA + '?' + p.toString()
+  $w('#revistas').show()
+})
+```
+
+En la caja marca **"Oculto al cargar"** (*Hidden on load*) para que no se vea primero la revista por defecto y luego cambie.
+Ejemplos: `lapaz.edu.mx/revistas?nivel=primaria`, `lapaz.edu.mx/revistas?nivel=primaria&lang=en`.
+
 ## Editar contenido
 
 Todo el texto de las revistas está en `src/data/revistas.ts` (`preescolarEs`, `preescolarEn`, `primariaEs`, `primariaEn`).
