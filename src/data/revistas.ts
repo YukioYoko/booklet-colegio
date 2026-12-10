@@ -164,7 +164,7 @@ const preescolarEs: MagPage[] = [
       { src: wix(IMG.robotica2, 700, 700), caption: 'Robótica' },
       { src: foto('pre-vida-practica', 700, 700), caption: 'Vida práctica' },
       { src: foto('pre-regletas', 700, 700), caption: 'Matemáticas constructivas' },
-      { src: foto('pre-special-kid', 700, 700), caption: 'Special Kid Project' },
+      { src: wix(IMG.evento, 700, 700), caption: 'Festival' },
     ],
   },
   {
@@ -332,7 +332,7 @@ const preescolarEn: MagPage[] = [
       { src: wix(IMG.robotica2, 700, 700), caption: 'Robotics' },
       { src: foto('pre-vida-practica', 700, 700), caption: 'Practical life' },
       { src: foto('pre-regletas', 700, 700), caption: 'Constructive math' },
-      { src: foto('pre-special-kid', 700, 700), caption: 'Special Kid Project' },
+      { src: wix(IMG.evento, 700, 700), caption: 'Festival' },
     ],
   },
   {
@@ -550,7 +550,7 @@ const primariaEs: MagPage[] = [
       { src: wix(IMG.primTeatro, 700, 700), caption: 'Proyectos' },
       { src: wix(IMG.primManualidades, 700, 700), caption: 'Arte' },
       { src: wix(IMG.aula, 700, 700), caption: 'En el aula' },
-      { src: wix(IMG.evento, 700, 700), caption: 'Comunidad' },
+      { src: pendiente('Comunidad Primaria'), caption: 'Comunidad' },
     ],
   },
   {
@@ -714,7 +714,7 @@ const primariaEn: MagPage[] = [
       { src: wix(IMG.primTeatro, 700, 700), caption: 'Projects' },
       { src: wix(IMG.primManualidades, 700, 700), caption: 'Art' },
       { src: wix(IMG.aula, 700, 700), caption: 'In class' },
-      { src: wix(IMG.evento, 700, 700), caption: 'Community' },
+      { src: pendiente('Comunidad Primaria'), caption: 'Community' },
     ],
   },
   {
