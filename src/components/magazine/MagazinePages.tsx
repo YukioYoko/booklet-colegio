@@ -110,6 +110,9 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
     case 'stat':
       return (
         <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[3.2em] text-paper">
+          {page.image && (
+            <img src={page.image} alt="" draggable={false} className="-mx-[2em] -mt-[2em] mb-[1.3em] h-[40%] w-[calc(100%+4em)] max-w-none shrink-0 object-cover" />
+          )}
           <Kicker light>{page.kicker}</Kicker>
           <div className="mt-[0.4em] flex items-end gap-[0.3em]">
             <span
@@ -142,10 +145,12 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
           </figcaption>
         </figure>
       )
+      // Foto abajo sin datos: la foto ocupa todo el espacio libre (así caben fotos verticales).
+      const tallImage = page.imageBottom && !page.facts?.length
       return (
         <div className="relative flex h-full flex-col">
           {!page.imageBottom && image}
-          <div className={`flex flex-1 flex-col px-[2em] ${page.imageBottom ? 'pt-[2em] pb-[1em]' : 'pt-[1.3em] pb-[3.2em]'}`}>
+          <div className={`flex flex-col px-[2em] ${tallImage ? '' : 'flex-1'} ${page.imageBottom ? 'pt-[2em] pb-[1em]' : 'pt-[1.3em] pb-[3.2em]'}`}>
             <Kicker>{page.kicker}</Kicker>
             <h2 className="mt-[0.3em] font-display text-[2em] font-extrabold leading-[1.02] text-school-900">{page.title}</h2>
             <p className="mt-[0.6em] text-[0.74em] leading-[1.55] text-stone-700">{page.body}</p>
@@ -165,7 +170,9 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
               </dl>
             )}
           </div>
-          {page.imageBottom && <div className="h-[42%] shrink-0 px-[2em] pb-[2.8em] [&>figure]:h-full">{image}</div>}
+          {page.imageBottom && (
+            <div className={`px-[2em] pb-[2.8em] [&>figure]:h-full ${tallImage ? 'min-h-0 flex-1' : 'h-[42%] shrink-0'}`}>{image}</div>
+          )}
           <Folio n={n} side={side} />
         </div>
       )

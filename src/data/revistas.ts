@@ -40,11 +40,9 @@ const foto = (nombre: string, w: number, h: number) => `${BASE}${nombre}-${w}x${
 const IMG = {
   mariposaNino: '43c697_c9d80212db8646c0af208f984296000a~mv2.jpg',
   desfile: '43c697_0dbd1b4d62564620b917b96a8890526b~mv2.jpg',
-  vidaPractica: '43c697_fb7f3a1bed3447cf813f16127851089c~mv2.jpg',
   aula: '43c697_2b227669dd854e76b30c0fc02f10d18b~mv2.jpeg',
   evento: '43c697_698c3b3dac5c499f802b1a7f168e9250~mv2.jpg',
   preesClase: '43c697_2ade82b2582a4ed586ae8705d8e152d3~mv2.jpg',
-  letras: '43c697_c8ad65046e594cfa8662f8f4c76afe41~mv2.jpg',
   robotica1: '43c697_ce8ccbad498a4cb89ab6ee1647859b24~mv2.jpg',
   robotica2: '43c697_63d90fc3fc734696aac759ecfe9eeb17~mv2.jpg',
   primTeatro: '43c697_c7f4d2858aa0442e9c6485968ebf8889~mv2.jpeg',
@@ -134,6 +132,7 @@ const preescolarEs: MagPage[] = [
     kicker: 'Valor agregado',
     number: '80%',
     title: 'de inmersión en inglés',
+    image: foto('pre-inmersion', 1400, 650),
     body: 'En Nursery y Transitory los niños viven una inmersión total en inglés (80%). En Pre-first el programa es 50/50: mitad en inglés y mitad en español.',
     items: [
       { name: 'Nursery', detail: 'Inmersión total · 80%' },
@@ -145,7 +144,7 @@ const preescolarEs: MagPage[] = [
     kind: 'feature',
     kicker: 'Taller',
     title: 'El Camino de las Letras',
-    image: wix(IMG.letras, 1000, 800),
+    image: foto('pre-letras', 1000, 900),
     caption: 'Proyecto de Lecto-escritura',
     body: 'Un taller de lateralización y grafía de las letras que acompaña el Proyecto de Lecto-escritura y desarrolla el sentido del orden y la imaginación.',
     imageBottom: true,
@@ -163,8 +162,8 @@ const preescolarEs: MagPage[] = [
     title: 'Así se vive en el colegio',
     images: [
       { src: wix(IMG.robotica2, 700, 700), caption: 'Robótica' },
-      { src: wix(IMG.vidaPractica, 800, 800), caption: 'Vida práctica' },
-      { src: pendiente('Matemáticas constructivas'), caption: 'Matemáticas constructivas' },
+      { src: foto('pre-vida-practica', 700, 700), caption: 'Vida práctica' },
+      { src: foto('pre-regletas', 700, 700), caption: 'Matemáticas constructivas' },
       { src: foto('pre-special-kid', 700, 700), caption: 'Special Kid Project' },
     ],
   },
@@ -172,16 +171,34 @@ const preescolarEs: MagPage[] = [
     kind: 'feature',
     kicker: 'Proyecto de la sección',
     title: 'Special Kid Project',
-    image: foto('pre-special-kid', 1000, 600),
+    image: foto('pre-special-kid-2', 1000, 600),
     caption: 'Special Kid Project',
     // TODO: texto pendiente — describir el proyecto.
     body: 'Texto pendiente: aquí va la descripción del Special Kid Project, un proyecto muy particular de Preescolar.',
   },
   {
+    kind: 'fullbleed',
+    kicker: 'Familias en el aula',
+    title: 'Open Class',
+    body: 'Abrimos las puertas del salón para que mamá y papá vivan una clase junto a sus hijos: ven cómo aprenden, participan en las actividades y conocen de cerca el trabajo de las maestras.',
+    image: foto('pre-open-class-emociones', 1000, 1400),
+  },
+  {
+    kind: 'gallery',
+    kicker: 'En el aula',
+    title: 'Aprender jugando',
+    images: [
+      { src: foto('pre-open-class', 700, 700), caption: 'Open Class' },
+      { src: foto('pre-tangram', 700, 700), caption: 'Tangram' },
+      { src: foto('pre-numero-2', 700, 700), caption: 'Grafía de números' },
+      { src: foto('pre-acuario', 700, 700), caption: 'Visita al Acuario Michin' },
+    ],
+  },
+  {
     kind: 'schedule',
     kicker: 'Después de clases',
     title: 'Deporte, huerto y más',
-    image: foto('pre-huerto-tkd', 1400, 560),
+    image: foto('pre-deportes', 1400, 560),
     blocks: [
       { title: 'Deportes', items: ['Programa Neuromotor'] },
       { title: 'Taller de Huerto', items: ['Aprendemos a cuidar nuestro entorno'] },
@@ -208,7 +225,7 @@ const preescolarEs: MagPage[] = [
       { src: foto('pre-halloween', 700, 700), caption: 'Halloween' },
       { src: foto('pre-thanksgiving', 700, 700), caption: 'Thanksgiving' },
       { src: foto('pre-christmas', 700, 700), caption: 'Christmas' },
-      { src: pendiente('Miniolimpiadas'), caption: 'Miniolimpiadas' },
+      { src: foto('pre-miniolimpiadas', 700, 700), caption: 'Miniolimpiadas' },
     ],
   },
   {
@@ -283,6 +300,7 @@ const preescolarEn: MagPage[] = [
     kicker: 'Added value',
     number: '80%',
     title: 'English immersion',
+    image: foto('pre-inmersion', 1400, 650),
     body: 'In Nursery and Transitory, children experience total English immersion (80%). In Pre-first the program is 50/50: half in English and half in Spanish.',
     items: [
       { name: 'Nursery', detail: 'Total immersion · 80%' },
@@ -294,7 +312,7 @@ const preescolarEn: MagPage[] = [
     kind: 'feature',
     kicker: 'Workshop',
     title: 'The Path of Letters',
-    image: wix(IMG.letras, 1000, 800),
+    image: foto('pre-letras', 1000, 900),
     caption: 'Reading & Writing Project',
     body: 'A workshop on lateralization and letter formation that supports the Reading & Writing Project and develops a sense of order and imagination.',
     imageBottom: true,
@@ -312,8 +330,8 @@ const preescolarEn: MagPage[] = [
     title: 'Life at school',
     images: [
       { src: wix(IMG.robotica2, 700, 700), caption: 'Robotics' },
-      { src: wix(IMG.vidaPractica, 800, 800), caption: 'Practical life' },
-      { src: pendiente('Matemáticas constructivas'), caption: 'Constructive math' },
+      { src: foto('pre-vida-practica', 700, 700), caption: 'Practical life' },
+      { src: foto('pre-regletas', 700, 700), caption: 'Constructive math' },
       { src: foto('pre-special-kid', 700, 700), caption: 'Special Kid Project' },
     ],
   },
@@ -321,16 +339,34 @@ const preescolarEn: MagPage[] = [
     kind: 'feature',
     kicker: 'A Preschool project',
     title: 'Special Kid Project',
-    image: foto('pre-special-kid', 1000, 600),
+    image: foto('pre-special-kid-2', 1000, 600),
     caption: 'Special Kid Project',
     // TODO: pending text — describe the project.
     body: 'Pending text: the description of the Special Kid Project, a very special Preschool project, goes here.',
   },
   {
+    kind: 'fullbleed',
+    kicker: 'Families in the classroom',
+    title: 'Open Class',
+    body: 'We open our classroom doors so parents can share a lesson with their children: they see how they learn, join in the activities and get to know our teachers’ work up close.',
+    image: foto('pre-open-class-emociones', 1000, 1400),
+  },
+  {
+    kind: 'gallery',
+    kicker: 'In the classroom',
+    title: 'Learning through play',
+    images: [
+      { src: foto('pre-open-class', 700, 700), caption: 'Open Class' },
+      { src: foto('pre-tangram', 700, 700), caption: 'Tangram' },
+      { src: foto('pre-numero-2', 700, 700), caption: 'Writing numbers' },
+      { src: foto('pre-acuario', 700, 700), caption: 'Michin Aquarium trip' },
+    ],
+  },
+  {
     kind: 'schedule',
     kicker: 'After school',
     title: 'Sports, garden & more',
-    image: foto('pre-huerto-tkd', 1400, 560),
+    image: foto('pre-deportes', 1400, 560),
     blocks: [
       { title: 'Sports', items: ['Neuromotor Program'] },
       { title: 'Garden workshop', items: ['We learn to care for our environment'] },
@@ -357,7 +393,7 @@ const preescolarEn: MagPage[] = [
       { src: foto('pre-halloween', 700, 700), caption: 'Halloween' },
       { src: foto('pre-thanksgiving', 700, 700), caption: 'Thanksgiving' },
       { src: foto('pre-christmas', 700, 700), caption: 'Christmas' },
-      { src: pendiente('Miniolimpiadas'), caption: 'Mini Olympics' },
+      { src: foto('pre-miniolimpiadas', 700, 700), caption: 'Mini Olympics' },
     ],
   },
   {
@@ -466,7 +502,7 @@ const primariaEs: MagPage[] = [
     kicker: 'Vida escolar',
     title: 'Eventos de la sección',
     body: 'Halloween, Thanksgiving, Storytelling, Digital Fest y Spelling Bee: celebraciones y retos que hacen del año escolar una experiencia para recordar.',
-    image: pendiente('Eventos de Primaria', 'alta'),
+    image: foto('pri-thanksgiving-mesa', 1000, 1400),
   },
   {
     kind: 'gallery',
@@ -474,7 +510,7 @@ const primariaEs: MagPage[] = [
     title: 'Un año lleno de momentos',
     images: [
       { src: pendiente('Halloween'), caption: 'Halloween' },
-      { src: pendiente('Thanksgiving'), caption: 'Thanksgiving' },
+      { src: foto('pri-thanksgiving-arbol', 700, 700), caption: 'Thanksgiving' },
       { src: pendiente('Storytelling / Digital Fest'), caption: 'Storytelling · Digital Fest' },
       { src: pendiente('Spelling Bee'), caption: 'Spelling Bee' },
     ],
@@ -497,7 +533,7 @@ const primariaEs: MagPage[] = [
       { time: '2:30 – 5:30 pm', title: 'Horario extendido', items: ['Ajedrez', 'TKWD', 'Patchwork'] },
       { time: '2:30 – 3:30 pm', title: 'Taller deportivo (3° a 6°)', items: ['Básquet', 'Voleibol', '1 vez por semana'] },
     ],
-    image: wix(IMG.primManualidades, 1000, 600),
+    image: foto('pri-talleres-tkd', 1400, 560),
   },
   {
     kind: 'list',
@@ -516,6 +552,13 @@ const primariaEs: MagPage[] = [
       { src: wix(IMG.aula, 700, 700), caption: 'En el aula' },
       { src: wix(IMG.evento, 700, 700), caption: 'Comunidad' },
     ],
+  },
+  {
+    kind: 'fullbleed',
+    kicker: 'Comunidad',
+    title: 'Somos comunidad',
+    body: 'Celebraciones como Thanksgiving reúnen a toda la Primaria: momentos para convivir, agradecer y crecer juntos.',
+    image: foto('pri-comunidad', 1000, 1400),
   },
   {
     kind: 'whatsapp',
@@ -623,7 +666,7 @@ const primariaEn: MagPage[] = [
     kicker: 'School life',
     title: 'Elementary events',
     body: 'Halloween, Thanksgiving, Storytelling, Digital Fest and Spelling Bee: celebrations and challenges that make the school year one to remember.',
-    image: pendiente('Eventos de Primaria', 'alta'),
+    image: foto('pri-thanksgiving-mesa', 1000, 1400),
   },
   {
     kind: 'gallery',
@@ -631,7 +674,7 @@ const primariaEn: MagPage[] = [
     title: 'A year full of moments',
     images: [
       { src: pendiente('Halloween'), caption: 'Halloween' },
-      { src: pendiente('Thanksgiving'), caption: 'Thanksgiving' },
+      { src: foto('pri-thanksgiving-arbol', 700, 700), caption: 'Thanksgiving' },
       { src: pendiente('Storytelling / Digital Fest'), caption: 'Storytelling · Digital Fest' },
       { src: pendiente('Spelling Bee'), caption: 'Spelling Bee' },
     ],
@@ -654,7 +697,7 @@ const primariaEn: MagPage[] = [
       { time: '2:30 – 5:30 pm', title: 'Extended day', items: ['Chess', 'Taekwondo', 'Patchwork'] },
       { time: '2:30 – 3:30 pm', title: 'Sports workshop (3rd–6th)', items: ['Basketball', 'Volleyball', 'Once a week'] },
     ],
-    image: wix(IMG.primManualidades, 1000, 600),
+    image: foto('pri-talleres-tkd', 1400, 560),
   },
   {
     kind: 'list',
@@ -673,6 +716,13 @@ const primariaEn: MagPage[] = [
       { src: wix(IMG.aula, 700, 700), caption: 'In class' },
       { src: wix(IMG.evento, 700, 700), caption: 'Community' },
     ],
+  },
+  {
+    kind: 'fullbleed',
+    kicker: 'Community',
+    title: 'We are a community',
+    body: 'Celebrations like Thanksgiving bring the whole Elementary school together: moments to share, give thanks and grow together.',
+    image: foto('pri-comunidad', 1000, 1400),
   },
   {
     kind: 'whatsapp',

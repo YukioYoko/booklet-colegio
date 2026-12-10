@@ -6,7 +6,7 @@ export type MagPage =
   | { kind: 'cover'; image: string; masthead: string; issue: string; headline: string; lines: string[]; label?: string }
   | { kind: 'quote'; kicker: string; title: string; quote: string; body: string; image: string }
   | { kind: 'fullbleed'; kicker: string; title: string; body: string; image: string }
-  | { kind: 'stat'; kicker: string; number: string; title: string; body: string; items: { name: string; detail: string }[] }
+  | { kind: 'stat'; kicker: string; number: string; title: string; body: string; items: { name: string; detail: string }[]; image?: string }
   | { kind: 'feature'; kicker: string; title: string; image: string; caption: string; body: string; facts?: Fact[]; quote?: string; imageBottom?: boolean }
   | { kind: 'back'; image: string; masthead: string; tagline: string; lines: string[] }
   | { kind: 'list'; kicker: string; title: string; items: string[]; tone?: 'light' | 'dark' }
