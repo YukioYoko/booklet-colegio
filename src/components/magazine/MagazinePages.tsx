@@ -7,7 +7,15 @@ type Side = 'left' | 'right'
 /**
  * Todas las medidas usan `em` y la letra base se escala con el ancho de la hoja (cqw),
  * así cada página se ve como impresa: igual en celular que en una pantalla grande.
+ *
+ * Las fotos tienen dos tamaños y nada más, para que dos páginas abiertas se vean parejas:
+ *   BANDA (30%)  franja de arriba en las páginas de texto: datos, listas, horarios y admisiones.
+ *                A 30% de una hoja 3:4 la franja queda exactamente en 2.5:1, que es la proporción
+ *                de las fotos anchas del colegio (1400x560): se ven completas, sin recorte.
+ *   FOTO  (52%)  páginas que manda la foto: la cita de apertura y los reportajes.
  */
+const BANDA = 'h-[33%] shrink-0'
+const FOTO = 'h-[56%] shrink-0'
 
 function Folio({ n, side, light }: { n: number; side: Side; light?: boolean }) {
   return (
@@ -80,8 +88,8 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
     case 'quote':
       return (
         <div className="relative flex h-full flex-col">
-          <img src={page.image} alt="" draggable={false} className="h-[46%] w-full object-cover" />
-          <div className="flex flex-1 flex-col p-[2em] pb-[3.2em]">
+          <img src={page.image} alt="" draggable={false} style={{ objectPosition: page.focus }} className={`w-full object-cover ${FOTO}`} />
+          <div className="flex flex-1 flex-col p-[2em] pb-[2.8em]">
             <Kicker>{page.kicker}</Kicker>
             <div className="relative mt-[0.6em]">
               <span className="absolute -left-[0.1em] -top-[0.45em] font-display text-[5em] leading-none text-school-gold/40">“</span>
@@ -96,7 +104,13 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
     case 'fullbleed':
       return (
         <div className="relative h-full text-paper">
-          <img src={page.image} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+          <img
+            src={page.image}
+            alt=""
+            draggable={false}
+            style={{ objectPosition: page.focus }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-school-900/95 via-school-900/30 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-[2em] pb-[3.4em]">
             <Kicker light>{page.kicker}</Kicker>
@@ -107,39 +121,49 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
         </div>
       )
 
-    case 'stat':
+    case 'stat': {
       return (
-        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[3.2em] text-paper">
+        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[2.8em] text-paper">
           {page.image && (
-            <img src={page.image} alt="" draggable={false} className="-mx-[2em] -mt-[2em] mb-[1.3em] h-[40%] w-[calc(100%+4em)] max-w-none shrink-0 object-cover" />
+            <img
+              src={page.image}
+              alt=""
+              draggable={false}
+              style={{ objectPosition: page.focus }}
+              className={`-mx-[2em] -mt-[2em] mb-[1em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
+            />
           )}
           <Kicker light>{page.kicker}</Kicker>
-          <div className="mt-[0.4em] flex items-end gap-[0.3em]">
-            <span
-              className={`font-display font-black leading-[0.8] text-school-gold ${page.number.length > 2 ? 'text-[5.5em]' : 'text-[9em]'}`}
-            >
-              {page.number}
-            </span>
-            <span className="mb-[0.5em] font-display text-[1.6em] font-bold leading-[1.05]">{page.title}</span>
-          </div>
+          {page.number ? (
+            <div className="mt-[0.4em] flex items-end gap-[0.3em]">
+              <span className="font-display text-[5.5em] font-black leading-[0.8] text-school-gold">{page.number}</span>
+              <span className="mb-[0.5em] font-display text-[1.6em] font-bold leading-[1.05]">{page.title}</span>
+            </div>
+          ) : (
+            /* Sin número: el título es el protagonista de la página (p. ej. "Bicultural"). */
+            <h2 className="mt-[0.25em] font-display text-[4.6em] font-black leading-[0.88] text-school-gold">{page.title}</h2>
+          )}
           <p className="mt-[1em] text-[0.8em] leading-[1.55] text-paper/75">{page.body}</p>
           <ul className="mt-auto">
             {page.items.map((it) => (
-              <li key={it.name} className="flex items-baseline gap-[0.5em] border-t border-white/15 py-[0.65em]">
-                <span className="font-display text-[1.15em] font-bold">{it.name}</span>
-                <span className="mx-[0.3em] flex-1 border-b border-dotted border-white/25" />
-                <span className="text-[0.66em] uppercase tracking-[0.15em] text-paper/70">{it.detail}</span>
+              <li
+                key={it.name}
+                className="flex flex-col items-center gap-[0.1em] border-t border-white/15 py-[0.4em] text-center"
+              >
+                <span className="font-display text-[1.5em] font-black leading-[1.05]">{it.name}</span>
+                <span className="text-[1em] font-bold text-school-gold">{it.detail}</span>
               </li>
             ))}
           </ul>
           <Folio n={n} side={side} light />
         </div>
       )
+    }
 
     case 'feature': {
       const image = (
-        <figure className="relative h-[44%] shrink-0">
-          <img src={page.image} alt={page.caption} draggable={false} className="h-full w-full object-cover" />
+        <figure className={`relative ${FOTO}`}>
+          <img src={page.image} alt={page.caption} draggable={false} style={{ objectPosition: page.focus }} className="h-full w-full object-cover" />
           <figcaption className="absolute bottom-0 left-0 bg-paper/90 px-[0.8em] py-[0.3em] text-[0.56em] uppercase tracking-[0.15em] text-stone-600">
             {page.caption}
           </figcaption>
@@ -150,7 +174,7 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
       return (
         <div className="relative flex h-full flex-col">
           {!page.imageBottom && image}
-          <div className={`flex flex-col px-[2em] ${tallImage ? '' : 'flex-1'} ${page.imageBottom ? 'pt-[2em] pb-[1em]' : 'pt-[1.3em] pb-[3.2em]'}`}>
+          <div className={`flex flex-col px-[2em] ${tallImage ? '' : 'flex-1'} ${page.imageBottom ? 'pt-[2em] pb-[1em]' : 'pt-[1.3em] pb-[2.8em]'}`}>
             <Kicker>{page.kicker}</Kicker>
             <h2 className="mt-[0.3em] font-display text-[2em] font-extrabold leading-[1.02] text-school-900">{page.title}</h2>
             <p className="mt-[0.6em] text-[0.74em] leading-[1.55] text-stone-700">{page.body}</p>
@@ -171,7 +195,7 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
             )}
           </div>
           {page.imageBottom && (
-            <div className={`px-[2em] pb-[2.8em] [&>figure]:h-full ${tallImage ? 'min-h-0 flex-1' : 'h-[42%] shrink-0'}`}>{image}</div>
+            <div className={`px-[2em] pb-[2.8em] [&>figure]:h-full ${tallImage ? 'min-h-0 flex-1' : FOTO}`}>{image}</div>
           )}
           <Folio n={n} side={side} />
         </div>
@@ -182,7 +206,16 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
       const dark = page.tone === 'dark'
       const twoCols = page.items.length > 6
       return (
-        <div className={`relative flex h-full flex-col p-[2em] pb-[3.2em] ${dark ? 'bg-school-900 text-paper' : ''}`}>
+        <div className={`relative flex h-full flex-col p-[2em] pb-[2.8em] ${dark ? 'bg-school-900 text-paper' : ''}`}>
+          {page.image && (
+            <img
+              src={page.image}
+              alt=""
+              draggable={false}
+              style={{ objectPosition: page.focus }}
+              className={`-mx-[2em] -mt-[2em] mb-[1em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
+            />
+          )}
           <Kicker light={dark}>{page.kicker}</Kicker>
           <h2 className={`mt-[0.3em] font-display text-[2.3em] font-extrabold leading-[1.02] ${dark ? '' : 'text-school-900'}`}>{page.title}</h2>
           <ol className={`mt-[1.2em] flex-1 ${twoCols ? 'grid grid-cols-2 content-evenly gap-x-[1.2em]' : 'flex flex-col justify-evenly'}`}>
@@ -205,10 +238,10 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
 
     case 'gallery':
       return (
-        <div className="relative flex h-full flex-col p-[2em] pb-[3.2em]">
+        <div className="relative flex h-full flex-col p-[1.6em] pb-[3em]">
           <Kicker>{page.kicker}</Kicker>
           <h2 className="mt-[0.3em] font-display text-[2em] font-extrabold leading-[1.02] text-school-900">{page.title}</h2>
-          <div className="mt-[1em] grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-[0.5em]">
+          <div className="mt-[0.7em] grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-[0.35em]">
             {page.images.map((im, i) => (
               <figure key={im.src + i} className="relative min-h-0 overflow-hidden">
                 <img src={im.src} alt={im.caption ?? ''} draggable={false} className="h-full w-full object-cover" />
@@ -227,8 +260,10 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
     case 'schedule':
       return (
         <div className="relative flex h-full flex-col">
-          {page.image && <img src={page.image} alt="" draggable={false} className="h-[30%] w-full shrink-0 object-cover" />}
-          <div className="flex flex-1 flex-col px-[2em] pb-[3.2em] pt-[1.3em]">
+          {page.image && (
+            <img src={page.image} alt="" draggable={false} style={{ objectPosition: page.focus }} className={`w-full object-cover ${BANDA}`} />
+          )}
+          <div className="flex flex-1 flex-col px-[2em] pb-[2.8em] pt-[1.3em]">
             <Kicker>{page.kicker}</Kicker>
             <h2 className="mt-[0.3em] font-display text-[2em] font-extrabold leading-[1.02] text-school-900">{page.title}</h2>
             <div className="mt-[0.8em] flex flex-1 flex-col justify-around gap-[0.6em]">
@@ -255,11 +290,20 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
 
     case 'whatsapp':
       return (
-        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[3.2em] text-paper">
+        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[2.8em] text-paper">
+          {page.image && (
+            <img
+              src={page.image}
+              alt=""
+              draggable={false}
+              style={{ objectPosition: page.focus }}
+              className={`-mx-[2em] -mt-[2em] mb-[1em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
+            />
+          )}
           <Kicker light>{page.kicker}</Kicker>
-          <h2 className="mt-[0.4em] font-display text-[2.6em] font-black leading-[0.95]">{page.title}</h2>
+          <h2 className="mt-[0.4em] font-display text-[2.4em] font-black leading-[0.95]">{page.title}</h2>
           <p className="mt-[0.6em] text-[0.82em] leading-[1.5] text-paper/80">{page.body}</p>
-          <ol className="mt-[1em] space-y-[0.55em]">
+          <ol className="mt-[0.9em] space-y-[0.45em]">
             {page.steps.map((s, i) => (
               <li key={s} className="flex items-center gap-[0.7em] text-[0.8em]">
                 <span className="grid h-[1.8em] w-[1.8em] shrink-0 place-items-center rounded-full border-2 border-school-gold font-black text-school-gold">
@@ -279,7 +323,7 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
             <WhatsAppIcon className="h-[1.3em] w-[1.3em]" />
             {page.cta ?? 'Escríbenos por WhatsApp'}
           </a>
-          <div className="mt-[0.8em] space-y-[0.15em] text-center text-[0.64em] text-paper/65">
+          <div className="mt-[0.6em] space-y-[0.15em] text-center text-[0.64em] text-paper/65">
             {page.lines.map((l) => (
               <p key={l}>{l}</p>
             ))}

@@ -36,6 +36,13 @@ export const LOGO = `${BASE}logo.webp`
 /** Foto nueva (no viene de Wix), ya convertida: /img/revistas/<nombre>-<ancho>x<alto>.webp, más su `-m`. */
 const foto = (nombre: string, w: number, h: number) => `${BASE}${nombre}-${w}x${h}${SMALL ? '-m' : ''}.webp`
 
+/**
+ * Foto nueva del colegio, ya pasada por `npm run fotos`: deja el original en "nuevas img/" y el script
+ * genera /img/nuevas/<nombre>.webp y su `-m` para celular. Aquí va sólo el nombre, sin .webp y sin -m:
+ * `nueva('kinder-robotica-mtiny')`. Ver /public/img/nuevas/LEEME.md.
+ */
+const nueva = (nombre: string) => `/img/nuevas/${nombre}${SMALL ? '-m' : ''}.webp`
+
 /* Fotos reales del colegio (ids de Wix: con ellos se nombraron los archivos locales). */
 const IMG = {
   mariposaNino: '43c697_c9d80212db8646c0af208f984296000a~mv2.jpg',
@@ -45,12 +52,14 @@ const IMG = {
   preesClase: '43c697_2ade82b2582a4ed586ae8705d8e152d3~mv2.jpg',
   robotica1: '43c697_ce8ccbad498a4cb89ab6ee1647859b24~mv2.jpg',
   robotica2: '43c697_63d90fc3fc734696aac759ecfe9eeb17~mv2.jpg',
+  // CUBREBOCAS — no usar hasta que el colegio mande una foto nueva:
   primTeatro: '43c697_c7f4d2858aa0442e9c6485968ebf8889~mv2.jpeg',
   primMaker: '43c697_9b02ae4e964c40c6a655d0e369c22947~mv2.jpeg',
   primExperimento: '43c697_77264e97695e48b4b62b974f5ba49651~mv2.jpeg',
   primConstruye: '43c697_66a27e6d457e4207ae28fd29201d5509~mv2.jpeg',
   primSalon: '43c697_985c895e5960491eb5b6d6e6fb011f1b~mv2.jpeg',
   primManualidades: '43c697_32b041c757fc4ed29e254a801feebeba~mv2.jpeg',
+  // (fin de las fotos con cubrebocas)
   mariposaMano: '43c697_a2fc4d5413604c8381895cb15d931436~mv2.jpg',
 }
 
@@ -64,11 +73,13 @@ const WHATSAPP = '523318317000'
  * con el archivo dentro de /public/img/revistas), `foto('nombre', ancho, alto)` si ya se convirtió a WebP
  * (con su versión -m), o `wix(IMG.algo, ancho, alto)` si ya está en la lista IMG.
  */
-const pendiente = (tema: string, forma: 'cuadrada' | 'ancha' | 'alta' = 'cuadrada') => {
+const pendiente = (tema: string, forma: 'cuadrada' | 'ancha' | 'media' | 'alta' = 'cuadrada') => {
   const t = tema.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  // Mismo dibujo con distinto encuadre: 'ancha' = franja 3:1 (páginas de horarios);
-  // 'alta' = página completa con el título encima de la foto (el dibujo queda en el tercio de arriba).
-  const viewBox = forma === 'ancha' ? '-100 100 600 200' : forma === 'alta' ? '0 40 400 560' : '0 0 400 400'
+  // Mismo dibujo con distinto encuadre, cada uno con la proporción exacta del hueco (ver
+  // BANDA y FOTO en MagazinePages): 'ancha' = franja de las páginas de texto; 'media' = foto
+  // de la cita y los reportajes; 'alta' = página completa; 'cuadrada' = recuadro de galería.
+  const viewBox =
+    forma === 'ancha' ? '-50 94 500 220' : forma === 'media' ? '0 54 400 299' : forma === 'alta' ? '0 40 400 560' : '0 0 400 400'
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">` +
     `<rect x="-1000" y="-1000" width="3000" height="3000" fill="#ebeaf5"/>` +
@@ -103,6 +114,8 @@ const preescolarEs: MagPage[] = [
     kicker: 'Grados',
     number: '3',
     title: 'grados para crecer',
+    image: nueva('kinder-grados-para-crecer'),
+    focus: 'center 38%',
     body: 'Cada grado tiene su propio horario. La guardería matutina inicia a las 7:15 am (con costo extra) y el alumno puede traer su comida o contratar el servicio de alimentos.',
     items: [
       { name: 'Nursery', detail: '8:30 – 1:15' },
@@ -114,6 +127,7 @@ const preescolarEs: MagPage[] = [
     kind: 'list',
     kicker: 'Propuesta educativa',
     title: 'Lo que vive tu hijo',
+    image: nueva('kinder-propuesta-educativo'),
     items: [
       'Programa Bicultural',
       'Metodología Participativa',
@@ -154,14 +168,15 @@ const preescolarEs: MagPage[] = [
     kicker: 'Taller',
     title: 'Robótica desde Preescolar',
     body: 'Pensamiento lógico-matemático, creatividad, motivación y nuevas formas de comunicarse, jugando a construir.',
-    image: wix(IMG.robotica1, 1000, 1400),
+    image: nueva('kinder-robotica-mtiny'),
   },
   {
     kind: 'gallery',
     kicker: 'Momentos',
     title: 'Así se vive en el colegio',
     images: [
-      { src: wix(IMG.robotica2, 700, 700), caption: 'Robótica' },
+      { src: nueva('kinder-robotica'), caption: 'Robótica' },
+      // TODO (colegio): foto de vida práctica — poniendo botones, sirviendo de la jarra u ordenando.
       { src: foto('pre-vida-practica', 700, 700), caption: 'Vida práctica' },
       { src: foto('pre-regletas', 700, 700), caption: 'Matemáticas constructivas' },
       { src: wix(IMG.evento, 700, 700), caption: 'Festival' },
@@ -173,8 +188,7 @@ const preescolarEs: MagPage[] = [
     title: 'Special Kid Project',
     image: foto('pre-special-kid-2', 1000, 600),
     caption: 'Special Kid Project',
-    // TODO: texto pendiente — describir el proyecto.
-    body: 'Texto pendiente: aquí va la descripción del Special Kid Project, un proyecto muy particular de Preescolar.',
+    body: 'Cada alumno tiene su momento para compartir con sus compañeros quién es: lo que le gusta, su familia, sus recuerdos. Mamá o papá lo acompaña en su presentación. Un proyecto para que cada niño reconozca y celebre su propia identidad.',
   },
   {
     kind: 'fullbleed',
@@ -210,6 +224,8 @@ const preescolarEs: MagPage[] = [
     kicker: 'Servicios',
     title: 'Te acompañamos',
     tone: 'dark',
+    image: nueva('kinder-te-acompanamos'),
+    focus: 'center 14%',
     items: [
       'Departamento Psicopedagógico',
       'Horario extendido con apoyo para tareas',
@@ -233,6 +249,8 @@ const preescolarEs: MagPage[] = [
     kicker: 'Admisiones',
     title: '¡Inscripciones abiertas!',
     body: 'Conoce Preescolar en persona. Escríbenos y agendamos tu cita.',
+    image: nueva('kinder-inscripciones-abiertas'),
+    focus: 'center 25%',
     steps: ['Escríbenos por WhatsApp', 'Recibe información y agenda tu visita', 'Agenda la evaluación', 'Recibe tus resultados'],
     wa: WHATSAPP,
     message: 'Hola, me interesa información de admisión para Preescolar en Colegio La Paz.',
@@ -271,6 +289,8 @@ const preescolarEn: MagPage[] = [
     kicker: 'Grades',
     number: '3',
     title: 'grades to grow',
+    image: nueva('kinder-grados-para-crecer'),
+    focus: 'center 38%',
     body: 'Each grade has its own schedule. Early drop-off care starts at 7:15 am (extra cost), and students can bring lunch or use the school meal service.',
     items: [
       { name: 'Nursery', detail: '8:30 – 1:15' },
@@ -282,6 +302,7 @@ const preescolarEn: MagPage[] = [
     kind: 'list',
     kicker: 'Our program',
     title: 'What your child experiences',
+    image: nueva('kinder-propuesta-educativo'),
     items: [
       'Bicultural Program',
       'Participatory Methodology',
@@ -322,14 +343,15 @@ const preescolarEn: MagPage[] = [
     kicker: 'Workshop',
     title: 'Robotics from Preschool',
     body: 'Logical-mathematical thinking, creativity, motivation and new ways to communicate, all while playing and building.',
-    image: wix(IMG.robotica1, 1000, 1400),
+    image: nueva('kinder-robotica-mtiny'),
   },
   {
     kind: 'gallery',
     kicker: 'Moments',
     title: 'Life at school',
     images: [
-      { src: wix(IMG.robotica2, 700, 700), caption: 'Robotics' },
+      { src: nueva('kinder-robotica'), caption: 'Robotics' },
+      // TODO (colegio): foto de vida práctica — poniendo botones, sirviendo de la jarra u ordenando.
       { src: foto('pre-vida-practica', 700, 700), caption: 'Practical life' },
       { src: foto('pre-regletas', 700, 700), caption: 'Constructive math' },
       { src: wix(IMG.evento, 700, 700), caption: 'Festival' },
@@ -341,8 +363,7 @@ const preescolarEn: MagPage[] = [
     title: 'Special Kid Project',
     image: foto('pre-special-kid-2', 1000, 600),
     caption: 'Special Kid Project',
-    // TODO: pending text — describe the project.
-    body: 'Pending text: the description of the Special Kid Project, a very special Preschool project, goes here.',
+    body: 'Each child gets their own moment to share who they are with their classmates: what they love, their family, their memories. A parent joins them for the presentation. A project where every child recognizes and celebrates their own identity.',
   },
   {
     kind: 'fullbleed',
@@ -378,6 +399,8 @@ const preescolarEn: MagPage[] = [
     kicker: 'Services',
     title: 'We are with you',
     tone: 'dark',
+    image: nueva('kinder-te-acompanamos'),
+    focus: 'center 14%',
     items: [
       'Psycho-pedagogical department',
       'Extended day with homework support',
@@ -401,6 +424,8 @@ const preescolarEn: MagPage[] = [
     kicker: 'Admissions',
     title: 'Enrollment is open!',
     body: 'Come and see our Preschool. Message us and we’ll book your visit.',
+    image: nueva('kinder-inscripciones-abiertas'),
+    focus: 'center 25%',
     steps: ['Message us on WhatsApp', 'Get information and book a visit', 'Schedule the assessment', 'Get your results'],
     wa: WHATSAPP,
     message: "Hi, I'd like admissions information for Preschool at Colegio La Paz.",
@@ -424,7 +449,7 @@ const primariaEs: MagPage[] = [
     issue: 'Guadalajara · Providencia',
     label: 'Revista institucional',
     headline: 'Protagonistas de su aprendizaje',
-    lines: ['Programa Bicultural 50/50', 'Robótica y Aula Maker', 'Arte, Música y Socioemocional'],
+    lines: ['Programa Bicultural · Inmersión total', 'Robótica y Aula Maker', 'Arte, Música y Socioemocional'],
   },
   {
     kind: 'quote',
@@ -432,14 +457,15 @@ const primariaEs: MagPage[] = [
     title: 'Nuestra Primaria',
     quote: 'Niños con inteligencia emocional, curiosos y autónomos, en un ambiente multicultural.',
     body: 'En Primaria los alumnos son protagonistas activos de su aprendizaje: investigan, trabajan en equipo y usan la tecnología como herramienta.',
-    image: wix(IMG.primSalon, 1000, 800),
+    image: nueva('primaria-grupo'),
   },
   {
     kind: 'stat',
-    kicker: 'Programa Bicultural',
-    number: '50%',
-    title: 'en inglés y 50% en español',
-    body: 'El currículo se imparte por mitades en inglés y en español, para que los alumnos piensen, lean y se expresen en ambos idiomas.',
+    kicker: 'Nuestro modelo',
+    title: 'Bicultural',
+    image: nueva('primaria-admisiones-recorte'),
+    focus: 'center 45%',
+    body: 'Inmersión total: días completos en inglés y días completos en español, con materias que también se cursan en el segundo idioma. Así los alumnos piensan, leen y se expresan con naturalidad en los dos.',
     items: [
       { name: 'Horario', detail: '7:30 am – 2:30 pm' },
       { name: 'Horario extendido', detail: '2:30 – 5:30 pm' },
@@ -449,8 +475,9 @@ const primariaEs: MagPage[] = [
     kind: 'list',
     kicker: 'Propuesta educativa',
     title: '8 pilares',
+    image: nueva('primaria-pilares'),
     items: [
-      'Programa Bicultural: 50% inglés, 50% español',
+      'Programa Bicultural: inmersión total en inglés y español',
       'Taller socioemocional como parte de la currícula interna',
       'Metodología Participativa en nuevos ambientes de aprendizaje',
       'Trabajo en equipo',
@@ -464,7 +491,7 @@ const primariaEs: MagPage[] = [
     kind: 'feature',
     kicker: 'Proyecto',
     title: 'Robótica',
-    image: wix(IMG.primExperimento, 1000, 800),
+    image: nueva('primaria-robotica'),
     caption: 'En todos los grados de Primaria',
     body: 'Diseñar, construir y programar: la robótica forma parte de todos los grados de Primaria y entrena la lógica, la creatividad y la paciencia para resolver problemas.',
     facts: [
@@ -476,7 +503,7 @@ const primariaEs: MagPage[] = [
     kind: 'feature',
     kicker: 'Proyecto',
     title: 'Aula Maker',
-    image: wix(IMG.primConstruye, 1000, 800),
+    image: wix(IMG.aula, 700, 700),
     caption: 'Aula Maker',
     body: 'Un espacio para crear con las manos: prototipos, manualidades y experimentos donde las ideas se vuelven objetos reales.',
     facts: [
@@ -489,7 +516,7 @@ const primariaEs: MagPage[] = [
     kind: 'feature',
     kicker: 'Tecnología',
     title: 'Plataformas educativas',
-    image: wix(IMG.primMaker, 1000, 800),
+    image: nueva('primaria-plataformas-digitales'),
     caption: 'La tecnología como herramienta',
     body: 'Los alumnos aprenden con plataformas educativas como Google for Education y Creativa Kids, que complementan y enriquecen el trabajo en el aula.',
     facts: [
@@ -509,20 +536,22 @@ const primariaEs: MagPage[] = [
     kicker: 'Eventos',
     title: 'Un año lleno de momentos',
     images: [
-      { src: pendiente('Halloween'), caption: 'Halloween' },
+      { src: nueva('primaria-san-valentin'), caption: 'Día de San Valentín' },
       { src: foto('pri-thanksgiving-arbol', 700, 700), caption: 'Thanksgiving' },
-      { src: pendiente('Storytelling / Digital Fest'), caption: 'Storytelling · Digital Fest' },
-      { src: pendiente('Spelling Bee'), caption: 'Spelling Bee' },
+      { src: nueva('primaria-halloween'), caption: 'Halloween' },
+      { src: nueva('primaria-dia-de-muertos'), caption: 'Día de Muertos' },
     ],
   },
   {
     kind: 'schedule',
     kicker: 'Formación integral',
     title: 'Talleres de la currícula',
-    image: pendiente('Taller de Arte / Música', 'ancha'),
+    image: nueva('primaria-talleres-de-curricula'),
+    focus: 'center 40%',
     blocks: [
-      { title: 'Taller socioemocional', items: ['Parte de la currícula interna'] },
-      { title: 'Taller de Arte y Música', items: ['Arte', 'Música'] },
+      { title: 'Socioemocional', items: ['Parte de la currícula interna'] },
+      { title: 'Arte', items: ['Expresión y creatividad'] },
+      { title: 'Música', items: ['Canto y ritmo'] },
     ],
   },
   {
@@ -540,6 +569,8 @@ const primariaEs: MagPage[] = [
     kicker: 'Concursos',
     title: 'Participamos y nos retamos',
     tone: 'dark',
+    image: nueva('primaria-participacion-eventos'),
+    focus: 'center 28%',
     items: ['LIMATEJ', 'Recrea', 'Creativa Kids'],
   },
   {
@@ -547,10 +578,10 @@ const primariaEs: MagPage[] = [
     kicker: 'Momentos',
     title: 'Actividades en el CLP',
     images: [
-      { src: wix(IMG.primTeatro, 700, 700), caption: 'Proyectos' },
-      { src: wix(IMG.primManualidades, 700, 700), caption: 'Arte' },
-      { src: wix(IMG.aula, 700, 700), caption: 'En el aula' },
-      { src: pendiente('Comunidad Primaria'), caption: 'Comunidad' },
+      { src: nueva('primaria-votaciones'), caption: 'Votaciones' },
+      { src: nueva('primaria-steam-fair-exposicion'), caption: 'STEAM Fair' },
+      { src: nueva('primaria-donacion-casitas'), caption: 'Donación a Casitas' },
+      { src: nueva('primaria-spelling-bee'), caption: 'Spelling Bee' },
     ],
   },
   {
@@ -565,6 +596,8 @@ const primariaEs: MagPage[] = [
     kicker: 'Admisiones',
     title: '¡Inscripciones abiertas!',
     body: 'Conoce nuestra Primaria. Escríbenos y agendamos tu cita.',
+    image: nueva('primaria-comunidad'),
+    focus: 'center 60%',
     steps: ['Escríbenos por WhatsApp', 'Recibe información y agenda tu visita', 'Agenda la evaluación', 'Recibe tus resultados'],
     wa: WHATSAPP,
     message: 'Hola, me interesa información de admisión para Primaria en Colegio La Paz.',
@@ -588,7 +621,7 @@ const primariaEn: MagPage[] = [
     issue: 'Guadalajara · Providencia',
     label: 'School magazine',
     headline: 'Leaders of their own learning',
-    lines: ['50/50 Bicultural Program', 'Robotics & Maker Lab', 'Art, Music & Social-emotional'],
+    lines: ['Bicultural Program · Total immersion', 'Robotics & Maker Lab', 'Art, Music & Social-emotional'],
   },
   {
     kind: 'quote',
@@ -596,14 +629,15 @@ const primariaEn: MagPage[] = [
     title: 'Our Elementary',
     quote: 'Emotionally intelligent, curious and independent children, in a multicultural setting.',
     body: 'In Elementary, students take an active role in their own learning: they research, work in teams and use technology as a tool.',
-    image: wix(IMG.primSalon, 1000, 800),
+    image: nueva('primaria-grupo'),
   },
   {
     kind: 'stat',
-    kicker: 'Bicultural Program',
-    number: '50%',
-    title: 'in English and 50% in Spanish',
-    body: 'The curriculum is taught half in English and half in Spanish, so students think, read and express themselves in both languages.',
+    kicker: 'Our model',
+    title: 'Bicultural',
+    image: nueva('primaria-admisiones-recorte'),
+    focus: 'center 45%',
+    body: 'Total immersion: full days in English and full days in Spanish, with subjects also taught in the second language. Students think, read and express themselves naturally in both.',
     items: [
       { name: 'School day', detail: '7:30 am – 2:30 pm' },
       { name: 'Extended day', detail: '2:30 – 5:30 pm' },
@@ -613,8 +647,9 @@ const primariaEn: MagPage[] = [
     kind: 'list',
     kicker: 'Our program',
     title: '8 pillars',
+    image: nueva('primaria-pilares'),
     items: [
-      'Bicultural Program: 50% English, 50% Spanish',
+      'Bicultural Program: total immersion in English and Spanish',
       'Social-emotional workshop as part of our curriculum',
       'Participatory Methodology in new learning environments',
       'Teamwork',
@@ -628,7 +663,7 @@ const primariaEn: MagPage[] = [
     kind: 'feature',
     kicker: 'Project',
     title: 'Robotics',
-    image: wix(IMG.primExperimento, 1000, 800),
+    image: nueva('primaria-robotica'),
     caption: 'In every Elementary grade',
     body: 'Design, build and code: robotics is part of every Elementary grade and trains logic, creativity and the patience to solve problems.',
     facts: [
@@ -640,7 +675,7 @@ const primariaEn: MagPage[] = [
     kind: 'feature',
     kicker: 'Project',
     title: 'Maker Lab',
-    image: wix(IMG.primConstruye, 1000, 800),
+    image: wix(IMG.aula, 700, 700),
     caption: 'Maker Lab',
     body: 'A hands-on space to create: prototypes, crafts and experiments where ideas become real objects.',
     facts: [
@@ -653,7 +688,7 @@ const primariaEn: MagPage[] = [
     kind: 'feature',
     kicker: 'Technology',
     title: 'Educational platforms',
-    image: wix(IMG.primMaker, 1000, 800),
+    image: nueva('primaria-plataformas-digitales'),
     caption: 'Technology as a tool',
     body: 'Students learn with educational platforms such as Google for Education and Creativa Kids, which complement and enrich classroom work.',
     facts: [
@@ -673,20 +708,22 @@ const primariaEn: MagPage[] = [
     kicker: 'Events',
     title: 'A year full of moments',
     images: [
-      { src: pendiente('Halloween'), caption: 'Halloween' },
+      { src: nueva('primaria-san-valentin'), caption: "Valentine's Day" },
       { src: foto('pri-thanksgiving-arbol', 700, 700), caption: 'Thanksgiving' },
-      { src: pendiente('Storytelling / Digital Fest'), caption: 'Storytelling · Digital Fest' },
-      { src: pendiente('Spelling Bee'), caption: 'Spelling Bee' },
+      { src: nueva('primaria-halloween'), caption: 'Halloween' },
+      { src: nueva('primaria-dia-de-muertos'), caption: 'Day of the Dead' },
     ],
   },
   {
     kind: 'schedule',
     kicker: 'Whole-child education',
     title: 'Curriculum workshops',
-    image: pendiente('Taller de Arte / Música', 'ancha'),
+    image: nueva('primaria-talleres-de-curricula'),
+    focus: 'center 40%',
     blocks: [
-      { title: 'Social-emotional workshop', items: ['Part of our curriculum'] },
-      { title: 'Art & Music workshop', items: ['Art', 'Music'] },
+      { title: 'Social-emotional', items: ['Part of our curriculum'] },
+      { title: 'Art', items: ['Expression and creativity'] },
+      { title: 'Music', items: ['Singing and rhythm'] },
     ],
   },
   {
@@ -704,6 +741,8 @@ const primariaEn: MagPage[] = [
     kicker: 'Competitions',
     title: 'We take part and challenge ourselves',
     tone: 'dark',
+    image: nueva('primaria-participacion-eventos'),
+    focus: 'center 28%',
     items: ['LIMATEJ', 'Recrea', 'Creativa Kids'],
   },
   {
@@ -711,10 +750,10 @@ const primariaEn: MagPage[] = [
     kicker: 'Moments',
     title: 'Activities at CLP',
     images: [
-      { src: wix(IMG.primTeatro, 700, 700), caption: 'Projects' },
-      { src: wix(IMG.primManualidades, 700, 700), caption: 'Art' },
-      { src: wix(IMG.aula, 700, 700), caption: 'In class' },
-      { src: pendiente('Comunidad Primaria'), caption: 'Community' },
+      { src: nueva('primaria-votaciones'), caption: 'Student elections' },
+      { src: nueva('primaria-steam-fair-exposicion'), caption: 'STEAM Fair' },
+      { src: nueva('primaria-donacion-casitas'), caption: 'Casitas donation drive' },
+      { src: nueva('primaria-spelling-bee'), caption: 'Spelling Bee' },
     ],
   },
   {
@@ -729,6 +768,8 @@ const primariaEn: MagPage[] = [
     kicker: 'Admissions',
     title: 'Enrollment is open!',
     body: 'Come and see our Elementary. Message us and we’ll book your visit.',
+    image: nueva('primaria-comunidad'),
+    focus: 'center 60%',
     steps: ['Message us on WhatsApp', 'Get information and book a visit', 'Schedule the assessment', 'Get your results'],
     wa: WHATSAPP,
     message: "Hi, I'd like admissions information for Elementary at Colegio La Paz.",

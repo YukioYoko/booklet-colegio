@@ -9,6 +9,7 @@ npm install
 npm run dev       # desarrollo
 npm run build     # versión para publicar (carpeta dist/)
 npm run preview   # probar la versión publicada en local
+npm run fotos     # convierte a WebP las fotos nuevas de "nuevas img/"
 ```
 
 ## Páginas
@@ -92,8 +93,13 @@ Ejemplos: `lapaz.edu.mx/revistas?nivel=primaria`, `lapaz.edu.mx/revistas?nivel=p
 Todo el texto de las revistas está en `src/data/revistas.ts` (`preescolarEs`, `preescolarEn`, `primariaEs`, `primariaEn`).
 
 **Fotos pendientes:** donde falta una foto hay un recuadro "Foto pendiente" — en el código, `pendiente('Tema')`.
-Para llenarla, copia la foto a `public/img/revistas/` y cambia `pendiente('Tema')` por su ruta, p. ej. `'/img/revistas/dia-de-muertos.jpg'`.
-Cada foto aparece dos veces (español e inglés).
+Para llenarla: deja la foto original en `nuevas img/`, corre `npm run fotos` (la convierte a WebP, en tamaño
+normal y `-m` para celular) y cambia `pendiente('Tema')` por `nueva('nombre-que-imprimio-el-script')`.
+Cada foto aparece dos veces (español e inglés). Las instrucciones completas están en `public/img/nuevas/LEEME.md`.
+
+**Todas las páginas llevan foto**, para que en el celular la revista se vea más vistosa. En las páginas de texto
+(horarios, listas, admisiones) la foto es una franja de arriba que se estira sola: se queda con el espacio que le
+sobra al texto, así que nunca se corta el contenido aunque el texto crezca.
 
 **Tipografía:** la del sitio del colegio es Visby Round CF (comercial). Mientras no estén sus archivos se usa Quicksand;
 las instrucciones para activarla están al inicio de `src/index.css`.
@@ -111,4 +117,7 @@ src/
   components/magazine/            la revista: hojas en 3D, páginas y sonido
   components/lapaz/LapazPage.tsx  página de prueba /lapaz
 public/img/revistas/              fotos en WebP (normal y "-m" para celular)
+public/img/nuevas/                fotos nuevas ya convertidas a WebP (las genera npm run fotos)
+nuevas img/                       fotos originales del colegio, como llegan (entrada del script)
+scripts/optimizar-fotos.mjs       el convertidor a WebP
 ```
