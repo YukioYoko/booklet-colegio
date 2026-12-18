@@ -71,16 +71,20 @@ error, no scrollbar, and there is no visual test in this repo. Before enlarging 
 add up the page's `em` heights and check it still fits. The densest pages are the `stat` pages with
 schedules, the `whatsapp` admissions page, and the `list` page with 8 long items.
 
+A pure `em` sum underestimates the real height by roughly 7% (line-height rounding and font metrics),
+measured against screenshots — so budget for that before declaring a page fits.
+
 ### Two photo sizes, on purpose
 
 `MagazinePages.tsx` defines exactly two constants:
 
-- `BANDA` (33%) — the top strip on text-led pages: `stat`, `list`, `schedule`, `whatsapp`.
+- `BANDA` (40%) — the top strip on text-led pages: `stat`, `list`, `schedule`, `whatsapp`.
 - `FOTO` (56%) — photo-led pages: `quote` and `feature`.
 
 They are uniform because facing pages in a spread look wrong when their photos differ in height.
-Change the constant, not an individual page. Note that `pendiente()`'s `'ancha'` viewBox is sized to
-match `BANDA`'s aspect ratio — if `BANDA` changes, that viewBox should change with it.
+Change the constant, not an individual page. Two things move with `BANDA`: `pendiente()`'s `'ancha'`
+viewBox is sized to its aspect ratio, and the dense pages (the `stat` schedules, `whatsapp`, the
+8-item `list`) are tuned to just fit underneath it — raising it again means re-tightening those.
 
 Pages with a single image accept an optional `focus` (a CSS `object-position`, e.g. `'center 38%'`).
 Needed often: phone photos are portrait and the default centre crop cuts off heads in a wide strip.

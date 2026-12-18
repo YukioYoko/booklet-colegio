@@ -79,7 +79,7 @@ const pendiente = (tema: string, forma: 'cuadrada' | 'ancha' | 'media' | 'alta' 
   // BANDA y FOTO en MagazinePages): 'ancha' = franja de las páginas de texto; 'media' = foto
   // de la cita y los reportajes; 'alta' = página completa; 'cuadrada' = recuadro de galería.
   const viewBox =
-    forma === 'ancha' ? '-50 94 500 220' : forma === 'media' ? '0 54 400 299' : forma === 'alta' ? '0 40 400 560' : '0 0 400 400'
+    forma === 'ancha' ? '0 98 400 213' : forma === 'media' ? '0 54 400 299' : forma === 'alta' ? '0 40 400 560' : '0 0 400 400'
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">` +
     `<rect x="-1000" y="-1000" width="3000" height="3000" fill="#ebeaf5"/>` +
@@ -250,7 +250,7 @@ const preescolarEs: MagPage[] = [
     title: '¡Inscripciones abiertas!',
     body: 'Conoce Preescolar en persona. Escríbenos y agendamos tu cita.',
     image: nueva('kinder-inscripciones-abiertas'),
-    focus: 'center 25%',
+    focus: 'center 20%',
     steps: ['Escríbenos por WhatsApp', 'Recibe información y agenda tu visita', 'Agenda la evaluación', 'Recibe tus resultados'],
     wa: WHATSAPP,
     message: 'Hola, me interesa información de admisión para Preescolar en Colegio La Paz.',
@@ -425,7 +425,7 @@ const preescolarEn: MagPage[] = [
     title: 'Enrollment is open!',
     body: 'Come and see our Preschool. Message us and we’ll book your visit.',
     image: nueva('kinder-inscripciones-abiertas'),
-    focus: 'center 25%',
+    focus: 'center 20%',
     steps: ['Message us on WhatsApp', 'Get information and book a visit', 'Schedule the assessment', 'Get your results'],
     wa: WHATSAPP,
     message: "Hi, I'd like admissions information for Preschool at Colegio La Paz.",

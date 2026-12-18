@@ -9,12 +9,13 @@ type Side = 'left' | 'right'
  * así cada página se ve como impresa: igual en celular que en una pantalla grande.
  *
  * Las fotos tienen dos tamaños y nada más, para que dos páginas abiertas se vean parejas:
- *   BANDA (30%)  franja de arriba en las páginas de texto: datos, listas, horarios y admisiones.
- *                A 30% de una hoja 3:4 la franja queda exactamente en 2.5:1, que es la proporción
- *                de las fotos anchas del colegio (1400x560): se ven completas, sin recorte.
- *   FOTO  (52%)  páginas que manda la foto: la cita de apertura y los reportajes.
+ *   BANDA (40%)  franja de arriba en las páginas de texto: datos, listas, horarios y admisiones.
+ *   FOTO  (56%)  páginas que manda la foto: la cita de apertura y los reportajes.
+ *
+ * La hoja mide ~39.8em de alto y lo que se pasa se recorta sin avisar, así que al mover
+ * estas dos medidas hay que rehacer la cuenta de cada página (ver CLAUDE.md).
  */
-const BANDA = 'h-[33%] shrink-0'
+const BANDA = 'h-[40%] shrink-0'
 const FOTO = 'h-[56%] shrink-0'
 
 function Folio({ n, side, light }: { n: number; side: Side; light?: boolean }) {
@@ -89,7 +90,7 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
       return (
         <div className="relative flex h-full flex-col">
           <img src={page.image} alt="" draggable={false} style={{ objectPosition: page.focus }} className={`w-full object-cover ${FOTO}`} />
-          <div className="flex flex-1 flex-col p-[2em] pb-[2.8em]">
+          <div className="flex flex-1 flex-col p-[2em] pb-[2.4em]">
             <Kicker>{page.kicker}</Kicker>
             <div className="relative mt-[0.6em]">
               <span className="absolute -left-[0.1em] -top-[0.45em] font-display text-[5em] leading-none text-school-gold/40">“</span>
@@ -123,35 +124,35 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
 
     case 'stat': {
       return (
-        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[2.8em] text-paper">
+        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[2.4em] text-paper">
           {page.image && (
             <img
               src={page.image}
               alt=""
               draggable={false}
               style={{ objectPosition: page.focus }}
-              className={`-mx-[2em] -mt-[2em] mb-[1em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
+              className={`-mx-[2em] -mt-[2em] mb-[0.9em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
             />
           )}
           <Kicker light>{page.kicker}</Kicker>
           {page.number ? (
             <div className="mt-[0.4em] flex items-end gap-[0.3em]">
-              <span className="font-display text-[5.5em] font-black leading-[0.8] text-school-gold">{page.number}</span>
+              <span className="font-display text-[3.4em] font-black leading-[0.8] text-school-gold">{page.number}</span>
               <span className="mb-[0.5em] font-display text-[1.6em] font-bold leading-[1.05]">{page.title}</span>
             </div>
           ) : (
             /* Sin número: el título es el protagonista de la página (p. ej. "Bicultural"). */
             <h2 className="mt-[0.25em] font-display text-[4.6em] font-black leading-[0.88] text-school-gold">{page.title}</h2>
           )}
-          <p className="mt-[1em] text-[0.8em] leading-[1.55] text-paper/75">{page.body}</p>
+          <p className="mt-[1em] text-[0.78em] leading-[1.55] text-paper/75">{page.body}</p>
           <ul className="mt-auto">
             {page.items.map((it) => (
               <li
                 key={it.name}
-                className="flex flex-col items-center gap-[0.1em] border-t border-white/15 py-[0.4em] text-center"
+                className="flex flex-col items-center gap-[0.1em] border-t border-white/15 py-[0.25em] text-center"
               >
-                <span className="font-display text-[1.5em] font-black leading-[1.05]">{it.name}</span>
-                <span className="text-[1em] font-bold text-school-gold">{it.detail}</span>
+                <span className="font-display text-[1.3em] font-black leading-[1.05]">{it.name}</span>
+                <span className="text-[0.9em] font-bold text-school-gold">{it.detail}</span>
               </li>
             ))}
           </ul>
@@ -174,7 +175,7 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
       return (
         <div className="relative flex h-full flex-col">
           {!page.imageBottom && image}
-          <div className={`flex flex-col px-[2em] ${tallImage ? '' : 'flex-1'} ${page.imageBottom ? 'pt-[2em] pb-[1em]' : 'pt-[1.3em] pb-[2.8em]'}`}>
+          <div className={`flex flex-col px-[2em] ${tallImage ? '' : 'flex-1'} ${page.imageBottom ? 'pt-[2em] pb-[1em]' : 'pt-[1.3em] pb-[2.4em]'}`}>
             <Kicker>{page.kicker}</Kicker>
             <h2 className="mt-[0.3em] font-display text-[2em] font-extrabold leading-[1.02] text-school-900">{page.title}</h2>
             <p className="mt-[0.6em] text-[0.74em] leading-[1.55] text-stone-700">{page.body}</p>
@@ -206,28 +207,28 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
       const dark = page.tone === 'dark'
       const twoCols = page.items.length > 6
       return (
-        <div className={`relative flex h-full flex-col p-[2em] pb-[2.8em] ${dark ? 'bg-school-900 text-paper' : ''}`}>
+        <div className={`relative flex h-full flex-col p-[2em] pb-[2.4em] ${dark ? 'bg-school-900 text-paper' : ''}`}>
           {page.image && (
             <img
               src={page.image}
               alt=""
               draggable={false}
               style={{ objectPosition: page.focus }}
-              className={`-mx-[2em] -mt-[2em] mb-[1em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
+              className={`-mx-[2em] -mt-[2em] mb-[0.9em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
             />
           )}
           <Kicker light={dark}>{page.kicker}</Kicker>
-          <h2 className={`mt-[0.3em] font-display text-[2.3em] font-extrabold leading-[1.02] ${dark ? '' : 'text-school-900'}`}>{page.title}</h2>
-          <ol className={`mt-[1.2em] flex-1 ${twoCols ? 'grid grid-cols-2 content-evenly gap-x-[1.2em]' : 'flex flex-col justify-evenly'}`}>
+          <h2 className={`mt-[0.3em] font-display text-[2.1em] font-extrabold leading-[1.02] ${dark ? '' : 'text-school-900'}`}>{page.title}</h2>
+          <ol className={`mt-[0.7em] flex-1 ${twoCols ? 'grid grid-cols-2 content-evenly gap-x-[1.2em]' : 'flex flex-col justify-evenly'}`}>
             {page.items.map((it, i) => (
               <li
                 key={it}
-                className={`flex items-start gap-[0.7em] border-b py-[0.6em] ${dark ? 'border-white/15' : 'border-stone-300/70'}`}
+                className={`flex items-start gap-[0.7em] border-b py-[0.3em] ${dark ? 'border-white/15' : 'border-stone-300/70'}`}
               >
                 <span className="mt-[0.1em] grid h-[1.6em] w-[1.6em] shrink-0 place-items-center rounded-full bg-school-gold text-[0.7em] font-black text-school-900">
                   {i + 1}
                 </span>
-                <span className={`leading-[1.3] ${twoCols ? 'text-[0.8em] font-semibold' : 'text-[1.05em] font-semibold'}`}>{it}</span>
+                <span className={`leading-[1.3] ${twoCols ? 'text-[0.74em] font-semibold' : 'text-[1.05em] font-semibold'}`}>{it}</span>
               </li>
             ))}
           </ol>
@@ -263,7 +264,7 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
           {page.image && (
             <img src={page.image} alt="" draggable={false} style={{ objectPosition: page.focus }} className={`w-full object-cover ${BANDA}`} />
           )}
-          <div className="flex flex-1 flex-col px-[2em] pb-[2.8em] pt-[1.3em]">
+          <div className="flex flex-1 flex-col px-[2em] pb-[2.4em] pt-[1.3em]">
             <Kicker>{page.kicker}</Kicker>
             <h2 className="mt-[0.3em] font-display text-[2em] font-extrabold leading-[1.02] text-school-900">{page.title}</h2>
             <div className="mt-[0.8em] flex flex-1 flex-col justify-around gap-[0.6em]">
@@ -290,23 +291,23 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
 
     case 'whatsapp':
       return (
-        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[2.8em] text-paper">
+        <div className="relative flex h-full flex-col bg-school-900 p-[2em] pb-[2.4em] text-paper">
           {page.image && (
             <img
               src={page.image}
               alt=""
               draggable={false}
               style={{ objectPosition: page.focus }}
-              className={`-mx-[2em] -mt-[2em] mb-[1em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
+              className={`-mx-[2em] -mt-[2em] mb-[0.9em] w-[calc(100%+4em)] max-w-none object-cover ${BANDA}`}
             />
           )}
           <Kicker light>{page.kicker}</Kicker>
-          <h2 className="mt-[0.4em] font-display text-[2.4em] font-black leading-[0.95]">{page.title}</h2>
-          <p className="mt-[0.6em] text-[0.82em] leading-[1.5] text-paper/80">{page.body}</p>
-          <ol className="mt-[0.9em] space-y-[0.45em]">
+          <h2 className="mt-[0.4em] font-display text-[2.05em] font-black leading-[0.95]">{page.title}</h2>
+          <p className="mt-[0.45em] text-[0.82em] leading-[1.5] text-paper/80">{page.body}</p>
+          <ol className="mt-[0.6em] space-y-[0.32em]">
             {page.steps.map((s, i) => (
               <li key={s} className="flex items-center gap-[0.7em] text-[0.8em]">
-                <span className="grid h-[1.8em] w-[1.8em] shrink-0 place-items-center rounded-full border-2 border-school-gold font-black text-school-gold">
+                <span className="grid h-[1.6em] w-[1.6em] shrink-0 place-items-center rounded-full border-2 border-school-gold font-black text-school-gold">
                   {i + 1}
                 </span>
                 {s}
@@ -318,12 +319,12 @@ function MagazinePageViewInner({ page, n, side }: ViewProps) {
             href={`https://wa.me/${page.wa}?text=${encodeURIComponent(page.message)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto flex items-center justify-center gap-[0.5em] rounded-full bg-[#25D366] py-[0.75em] text-[0.95em] font-extrabold text-white shadow-lg transition hover:brightness-105"
+            className="mt-auto flex items-center justify-center gap-[0.5em] rounded-full bg-[#25D366] py-[0.62em] text-[0.95em] font-extrabold text-white shadow-lg transition hover:brightness-105"
           >
             <WhatsAppIcon className="h-[1.3em] w-[1.3em]" />
             {page.cta ?? 'Escríbenos por WhatsApp'}
           </a>
-          <div className="mt-[0.6em] space-y-[0.15em] text-center text-[0.64em] text-paper/65">
+          <div className="mt-[0.45em] space-y-[0.15em] text-center text-[0.64em] text-paper/65">
             {page.lines.map((l) => (
               <p key={l}>{l}</p>
             ))}
